@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <script>if(performance.getEntriesByType("navigation")[0]?.type==="reload"){sessionStorage.clear();}</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Rekomendasi Menu – NutriVision</title>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    :root {
+      --green-deep: #1a3d2b;
+      --green-mid: #2d6a4f;
+      --green-fresh: #40916c;
+      --green-light: #74c69d;
+      --green-pale: #b7e4c7;
+      --green-mist: #d8f3dc;
+      --cream: #f8f4ee;
+      --cream-dark: #ede8df;
+      --amber: #e8a838;
+      --amber-light: #fcd97a;
+      --rust: #c45c26;
+      --text-dark: #1c2b22;
+      --text-mid: #3d5247;
+      --text-light: #6b8c7a;
+      --white: #ffffff;
+      --font-display: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --font-body: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --radius-sm: 8px; --radius-md: 16px; --radius-lg: 24px; --radius-xl: 40px;
+      --shadow-sm: 0 2px 8px rgba(26,61,43,0.08);
+      --shadow-md: 0 8px 24px rgba(26,61,43,0.12);
+      --shadow-lg: 0 16px 48px rgba(26,61,43,0.16);
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+  </style>
+  <style>
+    .reko-wrapper { max-width: 1050px; margin: 0 auto; padding: 3rem 2rem 5rem; }
+
+    /* Filter bar */
+    .filter-bar {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 2rem;
+      border: 1px solid rgba(64,145,108,0.1);
+    }
+
+    .filter-label { font-weight: 600; font-size: 0.88rem; color: var(--text-mid); white-space: nowrap; }
+
+    .filter-chips { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+
+    .filter-chip {
+      padding: 6px 14px;
+      border-radius: 50px;
+      border: 1.5px solid var(--cream-dark);
+      background: var(--white);
+      color: var(--text-mid);
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .filter-chip:hover { border-color: var(--green-fresh); }
+    .filter-chip.active {
+      background: var(--green-deep);
+      border-color: var(--green-deep);
+      color: var(--white);
+    }
+
+    /* Budget meter */
+    .budget-meter {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid rgba(64,145,108,0.1);
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .bm-item { text-align: center; flex: 1; min-width: 100px; }
+    .bm-num {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--green-deep);
+    }
+    .bm-label { font-size: 0.75rem; color: var(--text-light); }
+    .bm-divider { width: 1px; height: 50px; background: var(--cream-dark); }
+
+    /* Meal section */
+    .meal-section { margin-bottom: 2.5rem; }
+
+    .meal-section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--green-deep);
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 2px solid var(--green-mist);
+    }
+
+    .meal-time-badge {
+      background: var(--green-mist);
+      color: var(--green-deep);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 4px 12px;
+      border-radius: 50px;
+      margin-left: auto;
+    }
+
+    /* Menu cards */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1rem;
+    }
+
+    .menu-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      border: 1.5px solid rgba(64,145,108,0.1);
+      overflow: hidden;
+      transition: var(--transition);
+      cursor: pointer;
+    }
+
+    .menu-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--green-light);
+    }
+
+    .menu-card.selected {
+      border-color: var(--green-fresh);
+      box-shadow: 0 0 0 3px rgba(64,145,108,0.15);
+    }
+
+    .menu-card-top {
+      background: linear-gradient(135deg, var(--green-mist), var(--cream));
+      padding: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .menu-emoji { font-size: 2.8rem; }
+
+    .menu-name {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--green-deep);
+      line-height: 1.3;
+    }
+
+    .menu-price {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--green-fresh);
+      margin-top: 3px;
+    }
+
+    .menu-card-body { padding: 1rem 1.25rem; }
+
+    .nutrisi-row {
+      display: flex;
+      gap: 0.4rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .nutri-chip {
+      flex: 1;
+      text-align: center;
+      background: var(--cream);
+      border-radius: var(--radius-sm);
+      padding: 5px 4px;
+    }
+
+    .nutri-chip .n-val {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--green-deep);
+    }
+
+    .nutri-chip .n-lbl { font-size: 0.65rem; color: var(--text-light); }
+
+    .menu-benefits {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+    }
+
+    .benefit-tag {
+      background: var(--green-mist);
+      color: var(--green-deep);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 50px;
+    }
+
+    .menu-select-btn {
+      width: 100%;
+      padding: 10px;
+      background: transparent;
+      border: none;
+      border-top: 1px solid var(--cream-dark);
+      color: var(--green-fresh);
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .menu-select-btn:hover { background: var(--green-mist); }
+    .menu-card.selected .menu-select-btn { color: var(--green-deep); }
+
+    /* Summary */
+    .summary-bar {
+      position: sticky;
+      bottom: 2rem;
+      background: var(--green-deep);
+      color: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      box-shadow: var(--shadow-lg);
+      margin-top: 2rem;
+    }
+
+    .summary-stats { display: flex; gap: 1.5rem; align-items: center; }
+
+    .summary-stat { text-align: center; }
+    .summary-stat .ss-num {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.2rem;
+      color: var(--green-light);
+    }
+    .summary-stat .ss-lbl { font-size: 0.72rem; color: var(--green-pale); }
+
+    /* Tip box */
+    .tip-box {
+      background: linear-gradient(135deg, #fef3dc, #fff8ec);
+      border: 1.5px solid var(--amber-light);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 2rem;
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+    }
+
+    .tip-icon { font-size: 1.5rem; flex-shrink: 0; }
+    .tip-content h4 { font-weight: 700; color: #7a4f10; font-size: 0.9rem; margin-bottom: 0.3rem; }
+    .tip-content p { font-size: 0.85rem; color: #9a6c1a; line-height: 1.6; }
+
+    @media (max-width: 600px) {
+      .summary-bar { flex-direction: column; text-align: center; }
+      .summary-stats { justify-content: center; }
+    }
+
+    /* ===== MENU PHOTO ===== */
+    .menu-photo-wrap {
+      position: relative;
+      width: 100%;
+      height: 180px;
+      overflow: hidden;
+      cursor: pointer;
+      background: var(--green-mist);
+    }
+    .menu-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.4s ease;
+    }
+    .menu-photo-fallback {
+      display: none;
+      width: 100%;
+      height: 100%;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.5rem;
+      background: linear-gradient(135deg, var(--green-mist), var(--cream));
+    }
+    .menu-photo-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(26,61,43,0);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.25s;
+    }
+    .menu-photo-overlay span {
+      background: rgba(26,61,43,0.85);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 7px 16px;
+      border-radius: 50px;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: all 0.25s;
+    }
+    .menu-photo-wrap:hover .menu-photo { transform: scale(1.06); }
+    .menu-photo-wrap:hover .menu-photo-overlay { background: rgba(26,61,43,0.3); }
+    .menu-photo-wrap:hover .menu-photo-overlay span { opacity: 1; transform: translateY(0); }
+
+    /* ===== POPUP MODAL ===== */
+    #menu-popup-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10,30,18,0.6);
+      z-index: 10000;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      backdrop-filter: blur(4px);
+    }
+    #menu-popup-overlay.open { display: flex; animation: fadeInOverlay 0.2s ease; }
+    @keyframes fadeInOverlay { from{opacity:0} to{opacity:1} }
+
+    #menu-popup-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      max-width: 520px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      position: relative;
+      box-shadow: 0 24px 80px rgba(10,30,18,0.35);
+      animation: popupSlideUp 0.25s cubic-bezier(0.4,0,0.2,1);
+    }
+    @keyframes popupSlideUp { from{transform:translateY(24px);opacity:0} to{transform:translateY(0);opacity:1} }
+
+    #menu-popup-close {
+      position: absolute;
+      top: 14px; right: 14px;
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      background: rgba(26,61,43,0.12);
+      border: none;
+      cursor: pointer;
+      font-size: 1rem;
+      display: flex; align-items: center; justify-content: center;
+      z-index: 1;
+      transition: background 0.2s;
+      color: var(--green-deep);
+    }
+    #menu-popup-close:hover { background: rgba(26,61,43,0.22); }
+
+    .popup-img-wrap {
+      width: 100%;
+      height: 240px;
+      overflow: hidden;
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+      background: var(--green-mist);
+    }
+    .popup-img-wrap img { width:100%; height:100%; object-fit:cover; display:block; }
+    .popup-img-fallback {
+      display: none;
+      width: 100%; height: 100%;
+      align-items: center; justify-content: center;
+      font-size: 5rem;
+      background: linear-gradient(135deg,var(--green-mist),var(--cream));
+    }
+
+    .popup-content { padding: 1.5rem; }
+    .popup-badge-row { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-bottom: 0.8rem; }
+    .popup-title { font-size: 1.3rem; font-weight: 800; color: var(--green-deep); margin-bottom: 0.3rem; }
+    .popup-price { font-size: 1rem; font-weight: 700; color: var(--green-fresh); margin-bottom: 1rem; }
+    .popup-desc { font-size: 0.88rem; color: var(--text-mid); line-height: 1.7; margin-bottom: 1.25rem; }
+
+    .popup-nutri-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+    .popup-nutri-item { text-align: center; }
+    .pn-val { font-weight: 800; font-size: 1.05rem; color: var(--green-deep); }
+    .pn-lbl { font-size: 0.7rem; color: var(--text-light); margin-bottom: 5px; }
+    .pn-bar { height: 6px; background: var(--cream-dark); border-radius: 3px; overflow: hidden; }
+    .pn-bar div { height: 100%; border-radius: 3px; transition: width 0.6s ease; }
+
+    .popup-select-btn {
+      width: 100%;
+      padding: 13px;
+      background: var(--green-deep);
+      color: var(--white);
+      border: none;
+      border-radius: var(--radius-md);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .popup-select-btn:hover { background: var(--green-mid); }
+
+    @media (max-width: 540px) {
+      .popup-nutri-grid { grid-template-columns: repeat(2,1fr); }
+      .popup-img-wrap { height: 180px; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="index.html" class="nav-logo">
+    <div class="nav-logo-icon">🥗</div>
+    <span class="nav-logo-text">NutriVision</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">Beranda</a></li>
+    <li><a href="profil.html">Profil</a></li>
+    <li><a href="rekomendasi.html" class="active">Rekomendasi</a></li>
+    <li><a href="simulasi.html">Simulasi</a></li>
+    <li><a href="quiz.html">Quiz</a></li>
+    <li><a href="insight.html">Insight</a></li>
+  </ul>
+  <div id="nav-avatar-slot" style="display:flex;align-items:center;"></div>
+  <button class="nav-hamburger" onclick="document.getElementById('mobileMenu').classList.toggle('open')" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+<div class="nav-mobile-menu" id="mobileMenu">
+  <a href="index.html">Beranda</a>
+  <a href="profil.html">Profil</a>
+  <a href="rekomendasi.html">Rekomendasi</a>
+  <a href="simulasi.html">Simulasi</a>
+  <a href="quiz.html">Quiz</a>
+  <a href="insight.html">Insight</a>
+  
+</div>
+
+<div class="page-wrapper">
+  <div class="page-header">
+    <div class="page-header-tag">Menu Hari Ini</div>
+    <h1>Rekomendasi Menu Untukmu</h1>
+    <p>Pilihan menu yang dipersonalisasi — sehat, bergizi, dan sesuai budget mahasiswamu</p>
+  </div>
+
+  <div class="reko-wrapper">
+
+    <!-- Budget Meter -->
+    <div class="budget-meter scroll-reveal">
+      <div class="bm-item">
+        <div class="bm-num" id="total-used">Rp 0</div>
+        <div class="bm-label">Total Dipilih</div>
+      </div>
+      <div class="bm-divider"></div>
+      <div class="bm-item">
+        <div class="bm-num" id="budget-limit">Rp 25.000</div>
+        <div class="bm-label">Budget Harian</div>
+      </div>
+      <div class="bm-divider"></div>
+      <div class="bm-item">
+        <div class="bm-num" id="budget-sisa" style="color:var(--green-fresh)">Rp 25.000</div>
+        <div class="bm-label">Sisa Budget</div>
+      </div>
+      <div class="bm-divider"></div>
+      <div class="bm-item">
+        <div class="bm-num" id="kalori-total">0</div>
+        <div class="bm-label">Total Kalori (kkal)</div>
+      </div>
+      <div style="flex:2;min-width:140px;">
+        <div style="font-size:0.78rem;color:var(--text-light);margin-bottom:5px;">Pemenuhan Budget</div>
+        <div class="progress-bar-track">
+          <div class="progress-bar-fill" id="budget-progress" style="width:0%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tip -->
+    <div class="tip-box scroll-reveal">
+      <div class="tip-icon">💡</div>
+      <div class="tip-content">
+        <h4>Tips Nutrisi Mahasiswa</h4>
+        <p>Pastikan setiap hari ada sumber protein (telur/tempe/tahu/ikan), karbohidrat kompleks (nasi/ubi), dan sayuran. Ini kombinasi paling ekonomis untuk menjaga fokus belajar sepanjang hari.</p>
+      </div>
+    </div>
+
+    <!-- Filter -->
+    <div class="filter-bar">
+      <span class="filter-label">Filter:</span>
+      <div class="filter-chips">
+        <div class="filter-chip active" onclick="filterMenu('all', this)">🍽️ Semua</div>
+        <div class="filter-chip" onclick="filterMenu('sarapan', this)">🌅 Sarapan</div>
+        <div class="filter-chip" onclick="filterMenu('siang', this)">☀️ Makan Siang</div>
+        <div class="filter-chip" onclick="filterMenu('malam', this)">🌙 Makan Malam</div>
+        <div class="filter-chip" onclick="filterMenu('snack', this)">🍎 Snack</div>
+      </div>
+    </div>
+
+    <!-- SARAPAN -->
+    <div class="meal-section" id="section-sarapan">
+      <div class="meal-section-title">
+        🌅 Pilihan Sarapan
+        <span class="meal-time-badge">06.00 – 08.00</span>
+      </div>
+      <div class="menu-grid" id="grid-sarapan"></div>
+    </div>
+
+    <!-- MAKAN SIANG -->
+    <div class="meal-section" id="section-siang">
+      <div class="meal-section-title">
+        ☀️ Pilihan Makan Siang
+        <span class="meal-time-badge">11.00 – 13.00</span>
+      </div>
+      <div class="menu-grid" id="grid-siang"></div>
+    </div>
+
+    <!-- MAKAN MALAM -->
+    <div class="meal-section" id="section-malam">
+      <div class="meal-section-title">
+        🌙 Pilihan Makan Malam
+        <span class="meal-time-badge">18.00 – 20.00</span>
+      </div>
+      <div class="menu-grid" id="grid-malam"></div>
+    </div>
+
+    <!-- SNACK -->
+    <div class="meal-section" id="section-snack">
+      <div class="meal-section-title">
+        🍎 Snack Sehat
+        <span class="meal-time-badge">10.00 / 15.00</span>
+      </div>
+      <div class="menu-grid" id="grid-snack"></div>
+    </div>
+
+    <!-- Summary bar -->
+    <div class="summary-bar" id="summary-bar">
+      <div class="summary-stats">
+        <div class="summary-stat">
+          <div class="ss-num" id="sum-count">0 menu</div>
+          <div class="ss-lbl">Dipilih</div>
+        </div>
+        <div class="summary-stat">
+          <div class="ss-num" id="sum-kalori">0 kkal</div>
+          <div class="ss-lbl">Total Kalori</div>
+        </div>
+        <div class="summary-stat">
+          <div class="ss-num" id="sum-budget">Rp 0</div>
+          <div class="ss-lbl">Total Biaya</div>
+        </div>
+      </div>
+      <a href="simulasi.html" class="btn btn-accent">📊 Simulasikan Dampak →</a>
+    </div>
+
+  </div>
+</div>
+
+<footer class="page-footer">
+  <strong>NutriVision</strong> — Sistem Pembelajaran Interaktif Edukasi Gizi Mahasiswa
+</footer>
+
+<script>
+const menus = {
+  sarapan: [
+    { id: 's1', name: 'Nasi Uduk + Tempe Goreng', emoji: '🍚', img: 'img/nasiuduktempegoreng.png', price: 8000, kalori: 420, protein: 18, karbo: 58, lemak: 12, benefits: ['Energi tahan lama', 'Protein nabati', 'Budget friendly'], desc: 'Nasi uduk dimasak dengan santan dan rempah memberikan energi stabil. Tempe goreng kaya protein nabati dan isoflavon yang baik untuk kesehatan otak. Kombinasi ideal untuk memulai hari kuliah.' },
+    { id: 's2', name: 'Bubur Ayam Sederhana', emoji: '🍲', img: 'img/buburayam.png', price: 10000, kalori: 350, protein: 20, karbo: 45, lemak: 8, benefits: ['Mudah dicerna', 'Tinggi protein', 'Anti kantuk'], desc: 'Bubur ayam mudah dicerna sehingga tidak membebani sistem pencernaan di pagi hari. Kaldu ayam kaya kolagen dan protein. Sangat cocok untuk hari sebelum ujian atau presentasi penting.' },
+    { id: 's3', name: 'Roti Gandum + Telur Rebus', emoji: '🍳', img: 'img/rotigandumtelurrebus.png', price: 7000, kalori: 310, protein: 16, karbo: 38, lemak: 9, benefits: ['Serat tinggi', 'Fokus belajar', 'Praktis'], desc: 'Roti gandum mengandung serat dan karbohidrat kompleks yang melepaskan energi perlahan. Telur rebus adalah sumber protein lengkap dengan semua asam amino esensial. Menu paling praktis dan efisien untuk anak kos.' },
+    { id: 's4', name: 'Oatmeal + Pisang', emoji: '🥣', img: 'img/oatmealdanpisang.png', price: 6000, kalori: 290, protein: 8, karbo: 52, lemak: 5, benefits: ['Serat tinggi', 'Energi stabil', 'Anti ngantuk'], desc: 'Oatmeal mengandung beta-glucan yang menstabilkan gula darah dan mencegah ngantuk saat kuliah. Pisang menambah kalium dan gula alami untuk mood yang lebih baik. Menu paling murah dengan nilai gizi tertinggi.' },
+  ],
+  siang: [
+    { id: 'l1', name: 'Nasi + Ayam Geprek + Lalapan', emoji: '🍗', img: 'img/nasiayamgepreklalapan.png', price: 15000, kalori: 620, protein: 35, karbo: 72, lemak: 18, benefits: ['Protein tinggi', 'Mengenyangkan', 'Populer'], desc: 'Ayam geprek kaya protein hewani berkualitas tinggi yang mendukung pembentukan neurotransmitter otak. Lalapan segar menambah vitamin, serat, dan enzim pencernaan. Menu makan siang terpopuler di kantin kampus.' },
+    { id: 'l2', name: 'Nasi + Ikan Goreng + Sayur Asem', emoji: '🐟', img: 'img/sayurasem.png', price: 14000, kalori: 540, protein: 32, karbo: 65, lemak: 14, benefits: ['Omega-3', 'Baik untuk otak', 'Segar'], desc: 'Ikan mengandung omega-3 DHA yang sangat penting untuk fungsi otak dan memori. Sayur asem kaya vitamin C dan antioksidan. Kombinasi ini terbukti membantu daya ingat dan konsentrasi belajar jangka panjang.' },
+    { id: 'l3', name: 'Nasi + Tempe & Tahu + Sayur Bening', emoji: '🌿', img: 'img/sayurbening.png', price: 10000, kalori: 460, protein: 22, karbo: 68, lemak: 10, benefits: ['Hemat', 'Serat tinggi', 'Ringan'], desc: 'Trio sempurna untuk mahasiswa: tempe dan tahu adalah protein nabati berkualitas tinggi dan murah. Sayur bening memberikan serat dan mineral penting. Menu ini ringan, tidak bikin ngantuk, dan sangat ramah di kantong.' },
+    { id: 'l4', name: 'Mie Ayam Bakso', emoji: '🍜', img: 'img/mieayambakso.png', price: 12000, kalori: 490, protein: 24, karbo: 62, lemak: 15, benefits: ['Mengenyangkan', 'Sumber energi'], desc: 'Mie ayam bakso cocok sesekali sebagai variasi menu. Kaldu ayam kaya mineral dan protein. Disarankan tambah sayuran seperti sawi atau bok choy untuk menyempurnakan nutrisinya. Batasi frekuensi karena kandungan sodiumnya cukup tinggi.' },
+  ],
+  malam: [
+    { id: 'm1', name: 'Nasi + Tumis Kangkung + Telur Dadar', emoji: '🥬', img: 'img/kangkung.png', price: 12000, kalori: 420, protein: 20, karbo: 55, lemak: 12, benefits: ['Ringan', 'Mudah tidur', 'Vitamin lengkap'], desc: 'Tumis kangkung kaya zat besi, kalsium, dan vitamin A yang membantu pemulihan tubuh saat tidur. Telur dadar menambah protein lengkap. Porsi yang ringan ini ideal untuk makan malam karena tidak mengganggu kualitas tidur.' },
+    { id: 'm2', name: 'Nasi + Sup Tahu Sayur', emoji: '🥣', img: 'img/suptahu.png', price: 10000, kalori: 360, protein: 18, karbo: 50, lemak: 8, benefits: ['Ringan', 'Hangat', 'Tidur nyenyak'], desc: 'Sup tahu sayur hangat sangat ideal untuk makan malam karena mudah dicerna dan tidak membebani lambung. Tahu kaya kalsium dan protein. Kuah hangat membantu relaksasi dan mendukung tidur yang lebih nyenyak setelah hari belajar yang panjang.' },
+    { id: 'm3', name: 'Nasi + Ikan Pindang Kuah', emoji: '🐠', img: 'img/pindang.png', price: 13000, kalori: 430, protein: 28, karbo: 52, lemak: 10, benefits: ['Protein tinggi', 'Omega-3', 'Ringan'], desc: 'Ikan pindang kuah adalah pilihan malam yang cerdas: protein tinggi tanpa lemak berlebih. Omega-3 dalam ikan membantu konsolidasi memori saat tidur, sehingga pelajaran yang dipelajari hari ini lebih mudah diingat esok hari.' },
+    { id: 'm4', name: 'Nasi + Sambal Goreng Tempe', emoji: '🫘', img: 'img/sambelgorengtempe.png', price: 9000, kalori: 400, protein: 19, karbo: 58, lemak: 11, benefits: ['Hemat', 'Serat', 'Protein nabati'], desc: 'Sambal goreng tempe adalah menu paling hemat dan bergizi untuk makan malam. Tempe yang difermentasi kaya probiotik yang mendukung kesehatan usus dan kekebalan tubuh. Menu sederhana tapi gizi lengkap dengan budget yang sangat terjangkau.' },
+  ],
+  snack: [
+    { id: 'sn1', name: 'Pisang 2 Buah', emoji: '🍌', img: 'img/pisang.png', price: 3000, kalori: 180, protein: 2, karbo: 44, lemak: 0, benefits: ['Energi cepat', 'Kalium', 'Mood booster'], desc: 'Pisang adalah snack paling sempurna untuk mahasiswa. Mengandung triptofan yang diubah tubuh menjadi serotonin — hormon mood dan kebahagiaan. Kalium membantu fungsi otot dan saraf. Gula alami memberikan energi cepat tanpa efek crash.' },
+    { id: 'sn2', name: 'Telur Rebus 2 Butir', emoji: '🥚', img: 'img/telurrebus.png', price: 4000, kalori: 140, protein: 12, karbo: 1, lemak: 10, benefits: ['Protein tinggi', 'Fokus', 'Kenyang'], desc: 'Telur rebus adalah sumber protein paling efisien per rupiah. Mengandung kolin yang penting untuk fungsi memori dan konsentrasi. Snack paling mengenyangkan yang mencegah lapar berlebihan sebelum makan besar. Sangat cocok untuk ngemil sambil belajar.' },
+    { id: 'sn3', name: 'Kacang Rebus Segenggam', emoji: '🥜', img: 'img/kacangrebus.png', price: 3000, kalori: 160, protein: 8, karbo: 12, lemak: 9, benefits: ['Protein nabati', 'Lemak sehat', 'Energi'], desc: 'Kacang rebus mengandung lemak tak jenuh yang baik untuk jantung dan otak. Protein nabatinya membantu menjaga otot tetap aktif. Magnesium dalam kacang mendukung fungsi saraf dan mengurangi stres belajar. Cara memasak direbus lebih sehat dari digoreng.' },
+    { id: 'sn4', name: 'Ubi Rebus', emoji: '🍠', img: 'img/ubirebus.png', price: 4000, kalori: 130, protein: 2, karbo: 30, lemak: 0, benefits: ['Serat', 'Energi stabil', 'Kenyang'], desc: 'Ubi rebus adalah karbohidrat kompleks terbaik untuk snack. Indeks glikemiknya rendah sehingga gula darah naik perlahan dan energi bertahan lama tanpa ngantuk. Kaya beta-karoten dan vitamin C. Pilihan snack paling menyehatkan dan mengenyangkan.' },
+  ]
+};
+
+const selected = {};
+const budgetLimit = parseInt(sessionStorage.getItem('nv_budget')) || 25000;
+
+// ===== POPUP MODAL =====
+function showMenuPopup(menuId) {
+  let m = null;
+  for (const cat of ['sarapan','siang','malam','snack']) {
+    const found = menus[cat].find(x => x.id === menuId);
+    if (found) { m = found; break; }
+  }
+  if (!m) return;
+
+  let modal = document.getElementById('menu-popup-overlay');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'menu-popup-overlay';
+    modal.innerHTML = `<div id="menu-popup-card"><button id="menu-popup-close" onclick="closeMenuPopup()">✕</button><div id="menu-popup-body"></div></div>`;
+    document.body.appendChild(modal);
+    modal.addEventListener('click', function(e){ if(e.target===modal) closeMenuPopup(); });
+  }
+
+  const pct = (v, max) => Math.min(100, Math.round((v/max)*100));
+  document.getElementById('menu-popup-body').innerHTML = `
+    <div class="popup-img-wrap">
+      <img src="${m.img}" alt="${m.name}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+      <div class="popup-img-fallback">${m.emoji}</div>
+    </div>
+    <div class="popup-content">
+      <div class="popup-badge-row">
+        ${m.benefits.map(b=>`<span class="benefit-tag">✓ ${b}</span>`).join('')}
+      </div>
+      <h2 class="popup-title">${m.emoji} ${m.name}</h2>
+      <div class="popup-price">Rp ${m.price.toLocaleString('id-ID')} / porsi</div>
+      <p class="popup-desc">${m.desc}</p>
+      <div class="popup-nutri-grid">
+        <div class="popup-nutri-item">
+          <div class="pn-val">${m.kalori}</div><div class="pn-lbl">kkal</div>
+          <div class="pn-bar"><div style="width:${pct(m.kalori,700)}%;background:var(--amber)"></div></div>
+        </div>
+        <div class="popup-nutri-item">
+          <div class="pn-val">${m.protein}g</div><div class="pn-lbl">Protein</div>
+          <div class="pn-bar"><div style="width:${pct(m.protein,50)}%;background:var(--green-fresh)"></div></div>
+        </div>
+        <div class="popup-nutri-item">
+          <div class="pn-val">${m.karbo}g</div><div class="pn-lbl">Karbo</div>
+          <div class="pn-bar"><div style="width:${pct(m.karbo,100)}%;background:var(--green-mid)"></div></div>
+        </div>
+        <div class="popup-nutri-item">
+          <div class="pn-val">${m.lemak}g</div><div class="pn-lbl">Lemak</div>
+          <div class="pn-bar"><div style="width:${pct(m.lemak,30)}%;background:var(--rust)"></div></div>
+        </div>
+      </div>
+      <button class="popup-select-btn" id="popup-select-btn-${m.id}" onclick="toggleMenuFromPopup('${m.id}')">
+        ${selected[m.id] ? '✓ Sudah Dipilih' : '+ Pilih Menu Ini'}
+      </button>
+    </div>
+  `;
+
+  modal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeMenuPopup() {
+  const modal = document.getElementById('menu-popup-overlay');
+  if (modal) modal.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function toggleMenuFromPopup(id) {
+  let cat = '';
+  for (const c of ['sarapan','siang','malam','snack']) {
+    if (menus[c].find(x => x.id === id)) { cat = c; break; }
+  }
+  const m = menus[cat].find(x => x.id === id);
+  if (!m) return;
+  toggleMenu(id, cat, m.price, m.kalori);
+  const btn = document.getElementById('popup-select-btn-' + id);
+  if (btn) btn.textContent = selected[id] ? '✓ Sudah Dipilih' : '+ Pilih Menu Ini';
+}
+
+function renderMenus() {
+  document.getElementById('budget-limit').textContent = 'Rp ' + budgetLimit.toLocaleString('id-ID');
+  document.getElementById('budget-sisa').textContent = 'Rp ' + budgetLimit.toLocaleString('id-ID');
+
+  ['sarapan', 'siang', 'malam', 'snack'].forEach(cat => {
+    const grid = document.getElementById('grid-' + cat);
+    grid.innerHTML = '';
+    menus[cat].forEach(m => {
+      grid.innerHTML += `
+        <div class="menu-card" id="card-${m.id}">
+          <div class="menu-photo-wrap" onclick="showMenuPopup('${m.id}')" title="Klik untuk detail">
+            <img class="menu-photo" src="${m.img}" alt="${m.name}" loading="lazy"
+              onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+            <div class="menu-photo-fallback">${m.emoji}</div>
+            <div class="menu-photo-overlay"><span>🔍 Lihat Detail</span></div>
+          </div>
+          <div class="menu-card-top" style="border-radius:0;padding:0.9rem 1.1rem;">
+            <div>
+              <div class="menu-name">${m.name}</div>
+              <div class="menu-price">Rp ${m.price.toLocaleString('id-ID')}</div>
+            </div>
+          </div>
+          <div class="menu-card-body">
+            <div class="nutrisi-row">
+              <div class="nutri-chip"><div class="n-val">${m.kalori}</div><div class="n-lbl">kkal</div></div>
+              <div class="nutri-chip"><div class="n-val">${m.protein}g</div><div class="n-lbl">Protein</div></div>
+              <div class="nutri-chip"><div class="n-val">${m.karbo}g</div><div class="n-lbl">Karbo</div></div>
+              <div class="nutri-chip"><div class="n-val">${m.lemak}g</div><div class="n-lbl">Lemak</div></div>
+            </div>
+            <div class="menu-benefits">
+              ${m.benefits.map(b => `<span class="benefit-tag">✓ ${b}</span>`).join('')}
+            </div>
+          </div>
+          <button class="menu-select-btn" id="btn-${m.id}" onclick="toggleMenu('${m.id}', '${cat}', ${m.price}, ${m.kalori})">+ Pilih Menu Ini</button>
+        </div>`;
+    });
+  });
+}
+
+function toggleMenu(id, cat, price, kalori) {
+  const card = document.getElementById('card-' + id);
+  const btn = document.getElementById('btn-' + id);
+  if (selected[id]) {
+    delete selected[id];
+    card.classList.remove('selected');
+    btn.textContent = '+ Pilih Menu Ini';
+  } else {
+    selected[id] = { price, kalori };
+    card.classList.add('selected');
+    btn.textContent = '✓ Dipilih';
+  }
+  updateSummary();
+}
+
+function updateSummary() {
+  let totalPrice = 0, totalKalori = 0, count = 0;
+  Object.values(selected).forEach(v => { totalPrice += v.price; totalKalori += v.kalori; count++; });
+
+  document.getElementById('total-used').textContent = 'Rp ' + totalPrice.toLocaleString('id-ID');
+  const sisa = budgetLimit - totalPrice;
+  document.getElementById('budget-sisa').textContent = 'Rp ' + Math.max(0, sisa).toLocaleString('id-ID');
+  document.getElementById('budget-sisa').style.color = sisa < 0 ? 'var(--rust)' : 'var(--green-fresh)';
+  document.getElementById('kalori-total').textContent = totalKalori;
+  document.getElementById('budget-progress').style.width = Math.min(100, (totalPrice / budgetLimit) * 100) + '%';
+  document.getElementById('sum-count').textContent = count + ' menu';
+  document.getElementById('sum-kalori').textContent = totalKalori + ' kkal';
+  document.getElementById('sum-budget').textContent = 'Rp ' + totalPrice.toLocaleString('id-ID');
+
+  sessionStorage.setItem('nv_selected_menus', JSON.stringify(selected));
+  sessionStorage.setItem('nv_total_kalori', totalKalori);
+  sessionStorage.setItem('nv_total_budget', totalPrice);
+}
+
+function filterMenu(cat, el) {
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  ['sarapan', 'siang', 'malam', 'snack'].forEach(c => {
+    const sec = document.getElementById('section-' + c);
+    sec.style.display = (cat === 'all' || cat === c) ? '' : 'none';
+  });
+}
+
+// ===== CEK PROFIL — SKELETON + POPUP (cek SEBELUM renderMenus) =====
+(function() {
+  const profilDone = sessionStorage.getItem('nv_profil_done');
+
+  if (profilDone) {
+    // Profil sudah ada → render normal
+    renderMenus();
+    return;
+  }
+
+  // Profil belum ada → inject skeleton dulu, JANGAN renderMenus
+  const skeletonCard = () => `
+    <div class="nv-skel-card">
+      <div class="nv-skel-img"></div>
+      <div class="nv-skel-body">
+        <div class="nv-skel-line" style="width:68%;height:14px;margin-bottom:8px;"></div>
+        <div class="nv-skel-line" style="width:42%;height:11px;margin-bottom:14px;"></div>
+        <div style="display:flex;gap:6px;margin-bottom:12px;">
+          <div class="nv-skel-line" style="width:58px;height:22px;border-radius:50px;flex-shrink:0;"></div>
+          <div class="nv-skel-line" style="width:58px;height:22px;border-radius:50px;flex-shrink:0;"></div>
+          <div class="nv-skel-line" style="width:58px;height:22px;border-radius:50px;flex-shrink:0;"></div>
+        </div>
+        <div class="nv-skel-line" style="width:100%;height:38px;border-radius:10px;"></div>
+      </div>
+    </div>`;
+
+  ['sarapan','siang','malam','snack'].forEach(cat => {
+    const grid = document.getElementById('grid-' + cat);
+    if (grid) grid.innerHTML = skeletonCard() + skeletonCard() + skeletonCard();
+  });
+
+  // Blur konten di belakang
+  const wrapper = document.querySelector('.reko-wrapper');
+  if (wrapper) {
+    wrapper.style.filter = 'blur(3px) brightness(0.97)';
+    wrapper.style.pointerEvents = 'none';
+    wrapper.style.userSelect = 'none';
+  }
+
+  // Tampilkan popup
+  const overlay = document.createElement('div');
+  overlay.id = 'nv-profil-overlay';
+  overlay.innerHTML = `
+    <style>
+      @keyframes nvFadeIn{from{opacity:0}to{opacity:1}}
+      @keyframes nvPopIn{from{opacity:0;transform:translateY(28px) scale(0.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+      @keyframes nvShimmer{0%{background-position:-600px 0}100%{background-position:600px 0}}
+      #nv-profil-overlay{
+        position:fixed;inset:0;background:rgba(26,61,43,0.38);
+        backdrop-filter:blur(2px);z-index:9999;
+        display:flex;align-items:center;justify-content:center;
+        animation:nvFadeIn 0.2s ease;
+        padding:1rem;
+      }
+      .nv-skel-card{
+        background:#fff;border-radius:20px;
+        border:1.5px solid rgba(64,145,108,0.1);
+        overflow:hidden;
+      }
+      .nv-skel-img{
+        width:100%;height:160px;
+        background:linear-gradient(90deg,#efefef 25%,#e2e2e2 50%,#efefef 75%);
+        background-size:1200px 100%;
+        animation:nvShimmer 1.5s infinite linear;
+      }
+      .nv-skel-body{padding:1rem 1rem 1.25rem;}
+      .nv-skel-line{
+        display:block;border-radius:6px;
+        background:linear-gradient(90deg,#efefef 25%,#e4e4e4 50%,#efefef 75%);
+        background-size:1200px 100%;
+        animation:nvShimmer 1.5s infinite linear;
+      }
+      #nv-pm-modal{
+        background:#fff;border-radius:24px;
+        padding:2.25rem 2rem 1.75rem;
+        max-width:390px;width:100%;
+        box-shadow:0 20px 60px rgba(26,61,43,0.25);
+        text-align:center;
+        animation:nvPopIn 0.38s cubic-bezier(0.34,1.56,0.64,1);
+        position:relative;
+      }
+      .pm-lock-badge{
+        position:absolute;top:-16px;left:50%;transform:translateX(-50%);
+        background:#1a3d2b;color:#fff;border-radius:50px;
+        padding:5px 18px;font-size:0.76rem;font-weight:700;letter-spacing:0.05em;
+        white-space:nowrap;box-shadow:0 4px 12px rgba(26,61,43,0.3);
+      }
+      #nv-pm-modal .pm-icon{font-size:2.8rem;margin:0.25rem 0 0.6rem;display:block;}
+      #nv-pm-modal h3{font-size:1.2rem;font-weight:800;color:#1a3d2b;margin-bottom:0.4rem;}
+      #nv-pm-modal p{font-size:0.87rem;color:#3d5247;line-height:1.65;margin-bottom:1.2rem;}
+      .pm-feature-list{
+        display:flex;flex-direction:column;gap:7px;
+        background:#f8f4ee;border-radius:14px;padding:12px 14px;
+        margin-bottom:1.4rem;text-align:left;
+      }
+      .pm-feature-item{font-size:0.83rem;color:#2d6a4f;display:flex;align-items:center;gap:8px;}
+      .pm-btn-primary{
+        display:block;width:100%;padding:13px;border-radius:14px;
+        background:#1a3d2b;color:#fff;font-weight:700;font-size:0.95rem;
+        border:none;cursor:pointer;text-decoration:none;margin-bottom:0.6rem;
+        transition:background 0.2s;
+      }
+      .pm-btn-primary:hover{background:#2d6a4f;}
+      .pm-btn-ghost{
+        display:block;width:100%;padding:9px;border-radius:14px;
+        background:transparent;color:#6b8c7a;font-size:0.82rem;
+        border:1.5px solid #ede8df;cursor:pointer;transition:all 0.2s;
+      }
+      .pm-btn-ghost:hover{border-color:#74c69d;color:#1a3d2b;}
+    </style>
+    <div id="nv-pm-modal">
+      <div class="pm-lock-badge">🔒 Profil Diperlukan</div>
+      <span class="pm-icon">🍽️</span>
+      <h3>Rekomendasi Menu Dikunci</h3>
+      <p>Menu di halaman ini dipersonalisasi khusus buat kamu — disesuaikan dengan budget, aktivitas, dan kondisi kesehatanmu.</p>
+      <div class="pm-feature-list">
+        <div class="pm-feature-item"><span>💰</span> Menu sesuai budget harian kamu</div>
+        <div class="pm-feature-item"><span>🏃</span> Kalori pas dengan aktivitas fisikmu</div>
+        <div class="pm-feature-item"><span>❤️</span> Aman untuk kondisi kesehatanmu</div>
+        <div class="pm-feature-item"><span>🎯</span> Mendukung tujuan nutrisimu</div>
+      </div>
+      <a href="profil.html" class="pm-btn-primary">✅ Isi Profil Sekarang — Gratis!</a>
+      <button class="pm-btn-ghost" id="nv-pm-dismiss">Lihat contoh menu dulu (tanpa personalisasi)</button>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+
+  document.getElementById('nv-pm-dismiss').onclick = () => {
+    overlay.remove();
+    if (wrapper) {
+      wrapper.style.filter = '';
+      wrapper.style.pointerEvents = '';
+      wrapper.style.userSelect = '';
+    }
+    renderMenus(); // baru render menu setelah user dismiss
+  };
+})();
+</script>
+
+<script src="chatbot.js"></script>
+<script>
+document.querySelector(".page-wrapper") && document.querySelector(".page-wrapper").classList.add("page-enter");
+
+(function() {
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.07 });
+  document.querySelectorAll('.scroll-reveal, .scroll-reveal-left, .scroll-reveal-right').forEach(el => io.observe(el));
+})();
+
+
+(function() {
+  const nama = sessionStorage.getItem('nv_nama');
+  const container = document.getElementById('nav-avatar-slot');
+  if (!container) return;
+  if (nama) {
+    const initials = nama.trim().split(' ').map(w => w[0]).join('').toUpperCase().slice(0,2);
+    container.innerHTML = '<a href="profil.html" class="nav-avatar" title="Profil: ' + nama + '">' + initials + '</a>';
+  } else {
+    // no CTA button on non-home pages
+  }
+})();
+
+</script>
+</body>
+</html>

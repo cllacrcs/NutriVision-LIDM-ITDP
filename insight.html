@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <script>if(performance.getEntriesByType("navigation")[0]?.type==="reload"){sessionStorage.clear();}</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Insight Personal – NutriVision</title>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    :root {
+      --green-deep: #1a3d2b;
+      --green-mid: #2d6a4f;
+      --green-fresh: #40916c;
+      --green-light: #74c69d;
+      --green-pale: #b7e4c7;
+      --green-mist: #d8f3dc;
+      --cream: #f8f4ee;
+      --cream-dark: #ede8df;
+      --amber: #e8a838;
+      --amber-light: #fcd97a;
+      --rust: #c45c26;
+      --text-dark: #1c2b22;
+      --text-mid: #3d5247;
+      --text-light: #6b8c7a;
+      --white: #ffffff;
+      --font-display: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --font-body: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --radius-sm: 8px; --radius-md: 16px; --radius-lg: 24px; --radius-xl: 40px;
+      --shadow-sm: 0 2px 8px rgba(26,61,43,0.08);
+      --shadow-md: 0 8px 24px rgba(26,61,43,0.12);
+      --shadow-lg: 0 16px 48px rgba(26,61,43,0.16);
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+  </style>
+  <style>
+    .insight-wrapper { max-width: 950px; margin: 0 auto; padding: 3rem 2rem 5rem; }
+
+    /* Nutri score ring */
+    .score-hero {
+      background: linear-gradient(135deg, var(--green-deep), var(--green-mid));
+      border-radius: var(--radius-xl);
+      padding: 3rem 2.5rem;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 3rem;
+      align-items: center;
+      margin-bottom: 2rem;
+      color: var(--white);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .score-hero::after {
+      content: '🌿';
+      position: absolute;
+      right: -20px;
+      bottom: -30px;
+      font-size: 10rem;
+      opacity: 0.06;
+      pointer-events: none;
+    }
+
+    .score-ring-outer {
+      width: 140px; height: 140px;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .score-ring-svg {
+      width: 140px; height: 140px;
+      transform: rotate(-90deg);
+    }
+
+    .score-ring-bg { fill: none; stroke: rgba(255,255,255,0.15); stroke-width: 10; }
+    .score-ring-fill { fill: none; stroke: var(--green-light); stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset 1.5s ease; }
+
+    .score-center {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+    }
+
+    .score-number {
+      font-family: var(--font-display);
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--white);
+      line-height: 1;
+    }
+
+    .score-sublabel { font-size: 0.7rem; color: var(--green-pale); }
+
+    .score-info h2 {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+    }
+
+    .score-info p { color: var(--green-pale); font-size: 0.9rem; line-height: 1.65; margin-bottom: 1.25rem; }
+
+    .score-badges { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+    .score-badge {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: var(--white);
+      padding: 5px 12px;
+      border-radius: 50px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    /* Insight cards */
+    .insights-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .insight-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      border: 1.5px solid rgba(64,145,108,0.1);
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+    }
+
+    .insight-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+
+    .insight-card-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 1rem;
+    }
+
+    .insight-icon {
+      width: 46px; height: 46px;
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem;
+    }
+
+    .insight-card-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--green-deep);
+    }
+
+    .insight-card-sub { font-size: 0.75rem; color: var(--text-light); }
+
+    .insight-text {
+      font-size: 0.87rem;
+      color: var(--text-mid);
+      line-height: 1.7;
+      margin-bottom: 1rem;
+    }
+
+    .insight-action {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--green-fresh);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Nutrisi breakdown */
+    .nutri-breakdown {
+      background: var(--white);
+      border-radius: var(--radius-xl);
+      padding: 2rem;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 2rem;
+    }
+
+    .nutri-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 1.25rem;
+      margin-top: 1.5rem;
+    }
+
+    .nutri-item {
+      text-align: center;
+      padding: 1.25rem;
+      background: var(--cream);
+      border-radius: var(--radius-lg);
+      border: 1.5px solid var(--cream-dark);
+    }
+
+    .nutri-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+    .nutri-name { font-weight: 600; font-size: 0.88rem; color: var(--text-dark); margin-bottom: 0.25rem; }
+    .nutri-pct {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: 0.25rem;
+    }
+    .nutri-status { font-size: 0.72rem; font-weight: 600; }
+
+    /* Recommendation list */
+    .reco-list {
+      background: var(--white);
+      border-radius: var(--radius-xl);
+      padding: 2rem;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 2rem;
+    }
+
+    .reco-item {
+      display: flex;
+      gap: 1rem;
+      padding: 1rem 0;
+      border-bottom: 1px solid var(--cream-dark);
+    }
+
+    .reco-item:last-child { border-bottom: none; }
+
+    .reco-num {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: var(--green-mist);
+      color: var(--green-deep);
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 0.85rem;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .reco-content h4 { font-weight: 700; font-size: 0.92rem; color: var(--text-dark); margin-bottom: 0.25rem; }
+    .reco-content p { font-size: 0.82rem; color: var(--text-light); line-height: 1.6; }
+
+    /* CTA journey */
+    .journey-section {
+      background: linear-gradient(135deg, var(--green-mist), var(--cream));
+      border-radius: var(--radius-xl);
+      padding: 2.5rem;
+      text-align: center;
+      border: 1px solid var(--green-pale);
+    }
+
+    .journey-steps {
+      display: flex;
+      justify-content: center;
+      gap: 0;
+      margin: 2rem 0;
+      flex-wrap: wrap;
+    }
+
+    .journey-step {
+      display: flex;
+      align-items: center;
+      gap: 0;
+    }
+
+    .js-item {
+      background: var(--white);
+      border-radius: var(--radius-md);
+      padding: 0.75rem 1rem;
+      text-align: center;
+      border: 1.5px solid;
+      font-size: 0.8rem;
+      font-weight: 600;
+      min-width: 90px;
+    }
+
+    .js-arrow {
+      color: var(--text-light);
+      font-size: 1.2rem;
+      padding: 0 0.5rem;
+    }
+
+    @media (max-width: 700px) {
+      .score-hero { grid-template-columns: 1fr; text-align: center; gap: 1.5rem; }
+      .score-badges { justify-content: center; }
+      .score-ring-outer { margin: 0 auto; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="index.html" class="nav-logo">
+    <div class="nav-logo-icon">🥗</div>
+    <span class="nav-logo-text">NutriVision</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">Beranda</a></li>
+    <li><a href="profil.html">Profil</a></li>
+    <li><a href="rekomendasi.html">Rekomendasi</a></li>
+    <li><a href="simulasi.html">Simulasi</a></li>
+    <li><a href="quiz.html">Quiz</a></li>
+    <li><a href="insight.html" class="active">Insight</a></li>
+  </ul>
+  <div id="nav-avatar-slot" style="display:flex;align-items:center;"></div>
+  <button class="nav-hamburger" onclick="document.getElementById('mobileMenu').classList.toggle('open')" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+<div class="nav-mobile-menu" id="mobileMenu">
+  <a href="index.html">Beranda</a>
+  <a href="profil.html">Profil</a>
+  <a href="rekomendasi.html">Rekomendasi</a>
+  <a href="simulasi.html">Simulasi</a>
+  <a href="quiz.html">Quiz</a>
+  <a href="insight.html">Insight</a>
+  
+</div>
+
+<div class="page-wrapper">
+  <div class="page-header">
+    <div class="page-header-tag">Analisis Personal</div>
+    <h1>💡 Insight Gizi Kamu</h1>
+    <p>Berdasarkan profilmu, kami menganalisis kondisi pola makan dan memberikan rekomendasi yang relevan</p>
+  </div>
+
+  <div class="insight-wrapper">
+
+    <!-- Score hero -->
+    <div class="score-hero">
+      <div class="score-ring-outer">
+        <svg class="score-ring-svg" viewBox="0 0 140 140">
+          <circle class="score-ring-bg" cx="70" cy="70" r="60"/>
+          <circle class="score-ring-fill" id="score-circle" cx="70" cy="70" r="60"
+            stroke-dasharray="377" stroke-dashoffset="377"/>
+        </svg>
+        <div class="score-center">
+          <div class="score-number" id="nutri-score">—</div>
+          <div class="score-sublabel">NutriScore</div>
+        </div>
+      </div>
+      <div class="score-info">
+        <h2 id="score-greeting">Halo! Lihat analisismu 👋</h2>
+        <p id="score-summary">Selesaikan profil dan quiz untuk mendapatkan NutriScore dan insight yang lebih akurat. Semakin lengkap data kamu, semakin personal rekomendasinya.</p>
+        <div class="score-badges" id="score-badges"></div>
+      </div>
+    </div>
+
+    <!-- Insight cards -->
+    <div style="margin-bottom:1rem;">
+      <h2 class="section-title">🔍 Temuan dari Profilmu</h2>
+      <p class="section-subtitle">Insight ini berdasarkan pola makan dan kebiasaan yang kamu ceritakan</p>
+    </div>
+
+    <div class="insights-grid" id="insights-grid">
+      <!-- dynamically filled -->
+    </div>
+
+    <!-- Nutrisi breakdown -->
+    <div class="nutri-breakdown">
+      <h2 class="section-title" style="font-size:1.05rem;">📊 Estimasi Pemenuhan Nutrisi</h2>
+      <p class="section-subtitle">Berdasarkan menu dan kebiasaan yang kamu pilih</p>
+      <div class="nutri-grid" id="nutri-grid">
+        <!-- dynamically filled -->
+      </div>
+    </div>
+
+    <!-- Rekomendasi -->
+    <div class="reco-list">
+      <h2 class="section-title" style="font-size:1.05rem;margin-bottom:0.25rem;">🎯 Rekomendasi Langkah Nyata</h2>
+      <p class="section-subtitle">5 hal yang bisa langsung kamu lakukan mulai besok</p>
+
+      <div class="reco-item">
+        <div class="reco-num">1</div>
+        <div class="reco-content">
+          <h4>Sarapan dalam 1 jam setelah bangun tidur</h4>
+          <p>Tidak perlu besar — roti + telur, atau nasi + tempe sudah cukup. Ini "menyalakan" metabolisme dan menyuplai glukosa ke otak sebelum kuliah dimulai.</p>
+        </div>
+      </div>
+      <div class="reco-item">
+        <div class="reco-num">2</div>
+        <div class="reco-content">
+          <h4>Sediakan snack protein di tas</h4>
+          <p>Telur rebus, kacang rebus, atau pisang — camilan murah yang mencegah crash energi di sela-sela kuliah dan mengurangi keinginan makan junk food.</p>
+        </div>
+      </div>
+      <div class="reco-item">
+        <div class="reco-num">3</div>
+        <div class="reco-content">
+          <h4>Ganti minuman manis dengan air putih</h4>
+          <p>Minuman manis memberikan lonjakan gula sesaat lalu crash. Cukup 1 botol minum (600ml) yang selalu dibawa — isi ulang 3–4x sehari untuk hidrasi optimal.</p>
+        </div>
+      </div>
+      <div class="reco-item">
+        <div class="reco-num">4</div>
+        <div class="reco-content">
+          <h4>Makan siang tidak terlalu berat sebelum belajar</h4>
+          <p>Porsi sedang dengan karbohidrat kompleks (nasi) + protein (lauk) + sayur. Hindari makan terlalu banyak agar tidak ngantuk berat di jam belajar sore.</p>
+        </div>
+      </div>
+      <div class="reco-item">
+        <div class="reco-num">5</div>
+        <div class="reco-content">
+          <h4>Tambahkan satu jenis sayuran setiap hari</h4>
+          <p>Tidak perlu banyak — cukup satu porsi sayur per hari (bayam, kangkung, wortel, dll.) memberikan vitamin, mineral, dan serat yang penting untuk fungsi otak dan mood.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Journey -->
+    <div class="journey-section">
+      <h3 style="font-family:var(--font-display);font-weight:800;font-size:1.3rem;color:var(--green-deep);margin-bottom:0.5rem;">
+        Perjalananmu di NutriVision
+      </h3>
+      <p style="color:var(--text-mid);font-size:0.9rem;">Eksplorasi semua fitur untuk pemahaman gizi yang lebih lengkap</p>
+      <div class="journey-steps">
+        <div class="journey-step">
+          <div class="js-item" style="border-color:var(--green-fresh);color:var(--green-deep);">
+            <div>👤</div>Profil
+          </div>
+        </div>
+        <span class="js-arrow">→</span>
+        <div class="journey-step">
+          <div class="js-item" style="border-color:var(--amber);color:#7a4f10;">
+            <div>🍽️</div>Rekomendasi
+          </div>
+        </div>
+        <span class="js-arrow">→</span>
+        <div class="journey-step">
+          <div class="js-item" style="border-color:var(--green-fresh);color:var(--green-deep);">
+            <div>📊</div>Simulasi
+          </div>
+        </div>
+        <span class="js-arrow">→</span>
+        <div class="journey-step">
+          <div class="js-item" style="border-color:var(--amber);color:#7a4f10;">
+            <div>🧠</div>Quiz
+          </div>
+        </div>
+        <span class="js-arrow">→</span>
+        <div class="journey-step">
+          <div class="js-item" style="border-color:var(--green-deep);color:var(--green-deep);background:var(--green-mist);">
+            <div>💡</div>Insight
+          </div>
+        </div>
+      </div>
+      <a href="profil.html" class="btn btn-primary">🔄 Perbarui Profil Kamu</a>
+    </div>
+
+  </div>
+</div>
+
+<footer class="page-footer">
+  <strong>NutriVision</strong> — Sistem Pembelajaran Interaktif Edukasi Gizi Mahasiswa
+</footer>
+
+<script>
+function loadInsights() {
+  const nama = sessionStorage.getItem('nv_nama');
+  const profilDone = sessionStorage.getItem('nv_profil_done');
+  const belumLogin = !nama;
+
+  // Jika belum isi nama/profil → tampilkan state kosong (semua 0)
+  if (belumLogin) {
+    const circle = document.getElementById('score-circle');
+    const circ = 2 * Math.PI * 60;
+    circle.style.strokeDashoffset = circ; // 0%
+    document.getElementById('nutri-score').textContent = '0';
+    document.getElementById('score-greeting').textContent = 'Selamat Datang! 👋';
+    document.getElementById('score-summary').textContent = 'Isi profil kamu terlebih dahulu untuk mendapatkan NutriScore dan analisis pola makan yang personal. Klik tombol di bawah untuk mulai!';
+    document.getElementById('score-badges').innerHTML = '<span class="score-badge" style="opacity:0.5">— Belum ada data —</span>';
+
+    document.getElementById('insights-grid').innerHTML = `
+      <div class="insight-card" style="grid-column:1/-1;text-align:center;padding:2.5rem;">
+        <div style="font-size:3rem;margin-bottom:1rem;">📋</div>
+        <h3 style="color:var(--green-deep);margin-bottom:0.5rem;">Data Belum Tersedia</h3>
+        <p style="color:var(--text-mid);margin-bottom:1.5rem;">Lengkapi profilmu untuk melihat analisis pola makan dan insight personal yang akurat.</p>
+        <a href="profil.html" class="btn btn-primary">✅ Isi Profil Sekarang</a>
+      </div>`;
+
+    // Nutri breakdown → semua 0
+    const nutrients = [
+      { icon: '🔥', name: 'Kalori', pct: 0, status: 'Belum ada data', color: 'var(--text-light)' },
+      { icon: '💪', name: 'Protein', pct: 0, status: 'Belum ada data', color: 'var(--text-light)' },
+      { icon: '⚡', name: 'Karbohidrat', pct: 0, status: 'Belum ada data', color: 'var(--text-light)' },
+      { icon: '🌿', name: 'Serat', pct: 0, status: 'Belum ada data', color: 'var(--text-light)' },
+      { icon: '🩸', name: 'Zat Besi', pct: 0, status: 'Belum ada data', color: 'var(--text-light)' },
+      { icon: '💧', name: 'Hidrasi', pct: 0, status: 'Belum ada data', color: 'var(--text-light)' },
+    ];
+    document.getElementById('nutri-grid').innerHTML = nutrients.map(n => `
+      <div class="nutri-item">
+        <div class="nutri-icon">${n.icon}</div>
+        <div class="nutri-name">${n.name}</div>
+        <div class="nutri-pct" style="color:${n.color}">0%</div>
+        <div class="progress-bar-track" style="margin:6px 0;">
+          <div class="progress-bar-fill" style="width:0%;background:${n.color}"></div>
+        </div>
+        <div class="nutri-status" style="color:${n.color}">${n.status}</div>
+      </div>
+    `).join('');
+    return;
+  }
+
+  const quizScore = parseInt(sessionStorage.getItem('nv_quiz_score')) || 0;
+  const budget = parseInt(sessionStorage.getItem('nv_budget')) || 25000;
+  const totalKalori = parseInt(sessionStorage.getItem('nv_total_kalori')) || 0;
+
+  // Score calculation
+  let baseScore = 62;
+  if (profilDone) baseScore += 10;
+  if (quizScore > 0) baseScore += Math.round(quizScore * 0.18);
+  if (totalKalori > 1500) baseScore += 5;
+  baseScore = Math.min(95, baseScore);
+
+  // Ring
+  const circle = document.getElementById('score-circle');
+  const circ = 2 * Math.PI * 60;
+  setTimeout(() => {
+    circle.style.strokeDashoffset = circ - (circ * baseScore / 100);
+  }, 300);
+
+  document.getElementById('nutri-score').textContent = baseScore;
+  document.getElementById('score-greeting').textContent = 'Halo, ' + nama + '! 👋';
+
+  let summaryText = '';
+  if (baseScore >= 80) {
+    summaryText = 'NutriScore kamu sangat baik! Kamu sudah punya pemahaman dan kebiasaan makan yang mendukung performa belajar optimal.';
+  } else if (baseScore >= 65) {
+    summaryText = 'NutriScore kamu cukup baik! Ada beberapa area yang bisa ditingkatkan untuk mendapatkan performa belajar yang lebih optimal.';
+  } else {
+    summaryText = 'Ada ruang besar untuk perbaikan pola makan. Mulai dari perubahan kecil dan konsisten — hasilnya akan terasa dalam 2–3 minggu!';
+  }
+  document.getElementById('score-summary').textContent = summaryText;
+
+  const badges = [];
+  if (profilDone) badges.push('✅ Profil Lengkap');
+  if (quizScore >= 70) badges.push('🧠 Quiz Champion');
+  if (quizScore > 0) badges.push(`📝 Quiz: ${quizScore}%`);
+  if (budget <= 20000) badges.push('💰 Budget Hemat');
+  if (totalKalori > 0) badges.push(`🔥 ${totalKalori} kkal dipilih`);
+
+  document.getElementById('score-badges').innerHTML = badges.map(b => `<span class="score-badge">${b}</span>`).join('');
+
+  // Insights
+  const insightsData = [
+    {
+      icon: '⚡', iconBg: 'var(--green-mist)',
+      title: 'Energi Belajar', sub: 'Berdasarkan kebiasaan makan',
+      text: budget < 20000
+        ? 'Dengan budget di bawah Rp 20.000/hari, penting untuk memaksimalkan pilihan makanan padat gizi. Kombinasi nasi + tempe/tahu + sayur bening adalah pilihan terbaik untuk budget ini.'
+        : 'Budgetmu cukup untuk mendapatkan nutrisi seimbang. Pastikan setiap makan ada sumber protein, karbohidrat kompleks, dan sayuran.',
+      action: '→ Lihat rekomendasi menu hemat'
+    },
+    {
+      icon: '🎯', iconBg: '#fef3dc',
+      title: 'Fokus & Konsentrasi', sub: 'Estimasi berdasarkan pola makan',
+      text: 'Untuk menjaga fokus belajar, konsumsi protein di pagi hari sangat penting. Asam amino dari protein membantu produksi neurotransmitter yang mengatur konsentrasi.',
+      action: '→ Coba simulasi dampak pola makan'
+    },
+    {
+      icon: '😊', iconBg: 'var(--green-mist)',
+      title: 'Mood & Motivasi', sub: 'Kaitan pola makan dan emosi',
+      text: '90% serotonin (hormon kebahagiaan) diproduksi di usus. Konsumsi serat dari sayur dan buah setiap hari membantu menjaga mood stabil dan motivasi belajar tetap tinggi.',
+      action: '→ Pelajari hubungan usus & otak di Quiz'
+    },
+    {
+      icon: quizScore >= 70 ? '🏆' : '📚', iconBg: quizScore >= 70 ? '#fef3dc' : 'var(--green-mist)',
+      title: 'Pengetahuan Nutrisi', sub: quizScore > 0 ? `Skor quiz: ${quizScore}%` : 'Belum mengerjakan quiz',
+      text: quizScore >= 80
+        ? 'Luar biasa! Pengetahuan nutrisimu sangat baik. Kini saatnya menerapkan pengetahuan ini dalam pilihan makan sehari-hari.'
+        : quizScore > 0
+          ? 'Pengetahuanmu sudah cukup baik! Terus eksplorasi topik-topik yang masih asing untuk pemahaman yang lebih mendalam.'
+          : 'Kerjakan Mini Quiz untuk mengukur pemahamanmu tentang nutrisi dan mendapatkan insight yang lebih personal.',
+      action: quizScore > 0 ? '→ Ulangi quiz untuk skor lebih tinggi' : '→ Mulai Mini Quiz sekarang'
+    }
+  ];
+
+  document.getElementById('insights-grid').innerHTML = insightsData.map(ins => `
+    <div class="insight-card">
+      <div class="insight-card-header">
+        <div class="insight-icon" style="background:${ins.iconBg}">${ins.icon}</div>
+        <div>
+          <div class="insight-card-title">${ins.title}</div>
+          <div class="insight-card-sub">${ins.sub}</div>
+        </div>
+      </div>
+      <p class="insight-text">${ins.text}</p>
+      <span class="insight-action">${ins.action}</span>
+    </div>
+  `).join('');
+
+  // Nutri breakdown — hanya tampil data kalau totalKalori sudah diisi
+  const hasMenuData = totalKalori > 0;
+  const nutrients = [
+    { icon: '🔥', name: 'Kalori', pct: hasMenuData ? Math.min(100, Math.round(totalKalori/20)) : 0, status: hasMenuData ? 'Estimasi' : 'Pilih menu dulu', color: hasMenuData ? 'var(--amber)' : 'var(--text-light)' },
+    { icon: '💪', name: 'Protein', pct: hasMenuData ? 58 : 0, status: hasMenuData ? 'Perlu tambah' : 'Pilih menu dulu', color: hasMenuData ? 'var(--green-fresh)' : 'var(--text-light)' },
+    { icon: '⚡', name: 'Karbohidrat', pct: hasMenuData ? 74 : 0, status: hasMenuData ? 'Cukup baik' : 'Pilih menu dulu', color: hasMenuData ? 'var(--amber)' : 'var(--text-light)' },
+    { icon: '🌿', name: 'Serat', pct: hasMenuData ? 42 : 0, status: hasMenuData ? 'Perlu tambah' : 'Pilih menu dulu', color: hasMenuData ? 'var(--rust)' : 'var(--text-light)' },
+    { icon: '🩸', name: 'Zat Besi', pct: hasMenuData ? 55 : 0, status: hasMenuData ? 'Cukup' : 'Pilih menu dulu', color: hasMenuData ? 'var(--amber)' : 'var(--text-light)' },
+    { icon: '💧', name: 'Hidrasi', pct: hasMenuData ? 60 : 0, status: hasMenuData ? 'Perlu lebih' : 'Pilih menu dulu', color: hasMenuData ? 'var(--green-mid)' : 'var(--text-light)' },
+  ];
+
+  document.getElementById('nutri-grid').innerHTML = nutrients.map(n => `
+    <div class="nutri-item">
+      <div class="nutri-icon">${n.icon}</div>
+      <div class="nutri-name">${n.name}</div>
+      <div class="nutri-pct" style="color:${n.color}">${n.pct}%</div>
+      <div class="progress-bar-track" style="margin:6px 0;">
+        <div class="progress-bar-fill" style="width:${n.pct}%;background:${n.color}"></div>
+      </div>
+      <div class="nutri-status" style="color:${n.color}">${n.status}</div>
+    </div>
+  `).join('');
+}
+
+loadInsights();
+
+// ===== CEK PROFIL — POPUP PERINGATAN =====
+(function() {
+  const profilDone = sessionStorage.getItem('nv_profil_done');
+  if (!profilDone) {
+    const overlay = document.createElement('div');
+    overlay.id = 'nv-profil-overlay';
+    overlay.style.cssText = `
+      position:fixed;inset:0;background:rgba(26,61,43,0.5);
+      backdrop-filter:blur(5px);z-index:9999;
+      display:flex;align-items:center;justify-content:center;
+      animation:nvFadeIn 0.25s ease;
+    `;
+    overlay.innerHTML = `
+      <style>
+        @keyframes nvFadeIn{from{opacity:0}to{opacity:1}}
+        @keyframes nvPopIn{from{opacity:0;transform:translateY(24px) scale(0.95)}to{opacity:1;transform:translateY(0) scale(1)}}
+        #nv-profil-modal{
+          background:#fff;border-radius:24px;padding:2rem 2rem 1.75rem;
+          max-width:380px;width:90%;box-shadow:0 16px 48px rgba(26,61,43,0.2);
+          text-align:center;animation:nvPopIn 0.35s cubic-bezier(0.34,1.56,0.64,1);
+        }
+        #nv-profil-modal .pm-icon{font-size:3rem;margin-bottom:0.75rem;display:block;}
+        #nv-profil-modal h3{font-size:1.2rem;font-weight:800;color:#1a3d2b;margin-bottom:0.5rem;}
+        #nv-profil-modal p{font-size:0.9rem;color:#3d5247;line-height:1.6;margin-bottom:1.5rem;}
+        #nv-profil-modal .pm-btn-primary{
+          display:block;width:100%;padding:13px;border-radius:14px;
+          background:#1a3d2b;color:#fff;font-weight:700;font-size:0.95rem;
+          border:none;cursor:pointer;text-decoration:none;margin-bottom:0.6rem;
+          transition:background 0.2s;
+        }
+        #nv-profil-modal .pm-btn-primary:hover{background:#2d6a4f;}
+        #nv-profil-modal .pm-btn-secondary{
+          display:block;width:100%;padding:10px;border-radius:14px;
+          background:transparent;color:#6b8c7a;font-size:0.85rem;
+          border:1.5px solid #ede8df;cursor:pointer;transition:all 0.2s;
+        }
+        #nv-profil-modal .pm-btn-secondary:hover{border-color:#74c69d;color:#1a3d2b;}
+      </style>
+      <div id="nv-profil-modal">
+        <span class="pm-icon">📊</span>
+        <h3>Profil Belum Diisi</h3>
+        <p>Halaman Insight menampilkan NutriScore dan analisis pola makan yang dipersonalisasi khusus untukmu. Tanpa data profil, insight tidak bisa dihitung secara akurat.</p>
+        <a href="profil.html" class="pm-btn-primary">✅ Isi Profil Sekarang</a>
+        <button class="pm-btn-secondary" onclick="document.getElementById('nv-profil-overlay').remove()">Lihat contoh insight dulu</button>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+  }
+})();
+
+
+</script>
+
+<script src="chatbot.js"></script>
+<script>
+document.querySelector(".page-wrapper") && document.querySelector(".page-wrapper").classList.add("page-enter");
+
+(function() {
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.07 });
+  document.querySelectorAll('.scroll-reveal, .scroll-reveal-left, .scroll-reveal-right').forEach(el => io.observe(el));
+})();
+
+
+(function() {
+  const nama = sessionStorage.getItem('nv_nama');
+  const container = document.getElementById('nav-avatar-slot');
+  if (!container) return;
+  if (nama) {
+    const initials = nama.trim().split(' ').map(w => w[0]).join('').toUpperCase().slice(0,2);
+    container.innerHTML = '<a href="profil.html" class="nav-avatar" title="Profil: ' + nama + '">' + initials + '</a>';
+  } else {
+    // no CTA button on non-home pages
+  }
+})();
+
+</script>
+</body>
+</html>

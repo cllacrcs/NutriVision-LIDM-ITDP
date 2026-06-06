@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <script>if(performance.getEntriesByType("navigation")[0]?.type==="reload"){sessionStorage.clear();}</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Mini Quiz – NutriVision</title>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    :root {
+      --green-deep: #1a3d2b;
+      --green-mid: #2d6a4f;
+      --green-fresh: #40916c;
+      --green-light: #74c69d;
+      --green-pale: #b7e4c7;
+      --green-mist: #d8f3dc;
+      --cream: #f8f4ee;
+      --cream-dark: #ede8df;
+      --amber: #e8a838;
+      --amber-light: #fcd97a;
+      --rust: #c45c26;
+      --text-dark: #1c2b22;
+      --text-mid: #3d5247;
+      --text-light: #6b8c7a;
+      --white: #ffffff;
+      --font-display: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --font-body: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --radius-sm: 8px; --radius-md: 16px; --radius-lg: 24px; --radius-xl: 40px;
+      --shadow-sm: 0 2px 8px rgba(26,61,43,0.08);
+      --shadow-md: 0 8px 24px rgba(26,61,43,0.12);
+      --shadow-lg: 0 16px 48px rgba(26,61,43,0.16);
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+  </style>
+  <style>
+    .quiz-wrapper { max-width: 700px; margin: 0 auto; padding: 3rem 2rem 5rem; }
+
+    /* Quiz progress */
+    .quiz-progress {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .quiz-dots {
+      display: flex;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .quiz-dot {
+      flex: 1;
+      height: 6px;
+      border-radius: 50px;
+      background: var(--cream-dark);
+      transition: background 0.4s;
+    }
+
+    .quiz-dot.done { background: var(--green-fresh); }
+    .quiz-dot.current { background: var(--green-light); animation: pulse-bar 1s infinite; }
+
+    @keyframes pulse-bar {
+      0%,100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .quiz-counter {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--text-light);
+      white-space: nowrap;
+    }
+
+    /* Question card */
+    .question-card {
+      background: var(--white);
+      border-radius: var(--radius-xl);
+      padding: 2.5rem;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 1.5rem;
+      border: 1px solid rgba(64,145,108,0.1);
+      animation: slideIn 0.4s ease;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .q-category {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--green-mist);
+      color: var(--green-deep);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 5px 14px;
+      border-radius: 50px;
+      margin-bottom: 1.25rem;
+    }
+
+    .q-text {
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      line-height: 1.45;
+      margin-bottom: 0.75rem;
+    }
+
+    .q-context {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      line-height: 1.6;
+      margin-bottom: 2rem;
+      padding: 0.75rem 1rem;
+      background: var(--cream);
+      border-radius: var(--radius-md);
+      border-left: 3px solid var(--green-light);
+    }
+
+    /* Answer options */
+    .options-list { display: flex; flex-direction: column; gap: 0.75rem; }
+
+    .option-btn {
+      width: 100%;
+      padding: 1rem 1.25rem;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--cream-dark);
+      background: var(--white);
+      font-family: var(--font-body);
+      font-size: 0.93rem;
+      font-weight: 500;
+      color: var(--text-dark);
+      cursor: pointer;
+      text-align: left;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--green-fresh);
+      background: var(--green-mist);
+      transform: translateX(4px);
+    }
+
+    .option-btn.correct {
+      border-color: var(--green-fresh);
+      background: var(--green-mist);
+      color: var(--green-deep);
+      font-weight: 600;
+    }
+
+    .option-btn.wrong {
+      border-color: #fdb8a0;
+      background: #fde8e0;
+      color: var(--rust);
+    }
+
+    .option-btn.revealed {
+      border-color: var(--cream-dark);
+      opacity: 0.5;
+    }
+
+    .option-icon {
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      background: var(--cream);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      font-family: var(--font-display);
+    }
+
+    /* Explanation */
+    .explanation-box {
+      padding: 1.25rem 1.5rem;
+      border-radius: var(--radius-md);
+      margin-top: 1rem;
+      animation: fadeUp 0.3s ease;
+      display: none;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .explanation-box.show { display: block; }
+    .explanation-box.correct-exp { background: var(--green-mist); border: 1.5px solid var(--green-light); }
+    .explanation-box.wrong-exp { background: #fde8e0; border: 1.5px solid #fdb8a0; }
+
+    .exp-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      font-size: 0.92rem;
+    }
+
+    .explanation-box.correct-exp .exp-header { color: var(--green-deep); }
+    .explanation-box.wrong-exp .exp-header { color: var(--rust); }
+
+    .exp-text { font-size: 0.85rem; color: var(--text-mid); line-height: 1.65; }
+
+    /* Results */
+    .result-card {
+      background: var(--white);
+      border-radius: var(--radius-xl);
+      padding: 3rem 2rem;
+      text-align: center;
+      box-shadow: var(--shadow-lg);
+      display: none;
+    }
+
+    .result-card.show { display: block; animation: slideIn 0.5s ease; }
+
+    .result-score-ring {
+      width: 140px; height: 140px;
+      border-radius: 50%;
+      margin: 0 auto 1.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .result-percent {
+      font-family: var(--font-display);
+      font-size: 2.8rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .result-label { font-size: 0.78rem; color: var(--text-light); }
+
+    .result-grade {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+    }
+
+    .result-message { color: var(--text-mid); font-size: 0.9rem; margin-bottom: 2rem; }
+
+    .score-breakdown {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .sb-item { text-align: center; }
+    .sb-num { font-family: var(--font-display); font-weight: 800; font-size: 1.4rem; }
+    .sb-lbl { font-size: 0.75rem; color: var(--text-light); }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="index.html" class="nav-logo">
+    <div class="nav-logo-icon">🥗</div>
+    <span class="nav-logo-text">NutriVision</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">Beranda</a></li>
+    <li><a href="profil.html">Profil</a></li>
+    <li><a href="rekomendasi.html">Rekomendasi</a></li>
+    <li><a href="simulasi.html">Simulasi</a></li>
+    <li><a href="quiz.html" class="active">Quiz</a></li>
+    <li><a href="insight.html">Insight</a></li>
+  </ul>
+  <div id="nav-avatar-slot" style="display:flex;align-items:center;"></div>
+  <button class="nav-hamburger" onclick="document.getElementById('mobileMenu').classList.toggle('open')" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+<div class="nav-mobile-menu" id="mobileMenu">
+  <a href="index.html">Beranda</a>
+  <a href="profil.html">Profil</a>
+  <a href="rekomendasi.html">Rekomendasi</a>
+  <a href="simulasi.html">Simulasi</a>
+  <a href="quiz.html">Quiz</a>
+  <a href="insight.html">Insight</a>
+  
+</div>
+
+<div class="page-wrapper">
+  <div class="page-header">
+    <div class="page-header-tag">10 Pertanyaan</div>
+    <h1>🧠 Mini Quiz Nutrisi</h1>
+    <p>Uji pemahamanmu tentang hubungan pola makan dan performa belajar</p>
+  </div>
+
+  <div class="quiz-wrapper">
+
+    <div class="quiz-progress">
+      <div class="quiz-dots" id="quiz-dots"></div>
+      <span class="quiz-counter" id="quiz-counter">1 / 10</span>
+    </div>
+
+    <div id="question-area"></div>
+
+    <div class="result-card" id="result-card">
+      <div id="result-ring" class="result-score-ring"></div>
+      <div id="result-grade" class="result-grade"></div>
+      <div id="result-message" class="result-message"></div>
+      <div class="score-breakdown">
+        <div class="sb-item">
+          <div class="sb-num" id="sb-benar" style="color:var(--green-fresh)">0</div>
+          <div class="sb-lbl">Benar</div>
+        </div>
+        <div class="sb-item">
+          <div class="sb-num" id="sb-salah" style="color:var(--rust)">0</div>
+          <div class="sb-lbl">Salah</div>
+        </div>
+        <div class="sb-item">
+          <div class="sb-num" id="sb-skor" style="color:var(--amber)">0</div>
+          <div class="sb-lbl">Skor</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+        <button class="btn btn-secondary" onclick="restartQuiz()">🔄 Ulangi Quiz</button>
+        <a href="insight.html" class="btn btn-primary">💡 Lihat Insight Saya →</a>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<footer class="page-footer">
+  <strong>NutriVision</strong> — Sistem Pembelajaran Interaktif Edukasi Gizi Mahasiswa
+</footer>
+
+<script>
+const questions = [
+  {
+    category: '🧠 Otak & Nutrisi',
+    text: 'Nutrisi utama apa yang paling dibutuhkan otak untuk berfungsi optimal?',
+    context: 'Otak manusia hanya 2% dari berat tubuh, namun mengonsumsi sekitar 20% total energi tubuh.',
+    options: ['Lemak jenuh dari gorengan', 'Glukosa dari karbohidrat kompleks', 'Kafein dari kopi', 'Vitamin C dari buah jeruk'],
+    correct: 1,
+    explanation: 'Glukosa dari karbohidrat kompleks (nasi, ubi, roti gandum) adalah bahan bakar utama otak. Berbeda dengan gula sederhana, karbohidrat kompleks melepaskan glukosa secara bertahap sehingga otak mendapat suplai energi yang stabil.'
+  },
+  {
+    category: '⏰ Waktu Makan',
+    text: 'Apa yang terjadi pada kemampuan belajar mahasiswa yang sering melewatkan sarapan?',
+    context: 'Setelah tidur 6–8 jam, kadar glukosa darah berada di titik terendah. Sarapan adalah "pengisian ulang" pertama.',
+    options: ['Tidak berpengaruh sama sekali', 'Justru lebih fokus karena perut kosong', 'Sulit konsentrasi, mudah lelah, dan performa menurun', 'Hanya berpengaruh jika melewatkan >3 hari'],
+    correct: 2,
+    explanation: 'Penelitian menunjukkan siswa yang sarapan memiliki konsentrasi, memori kerja, dan nilai ujian yang lebih baik. Tanpa sarapan, otak kekurangan bahan bakar sejak pagi, menyebabkan penurunan fungsi kognitif di jam-jam pertama kuliah.'
+  },
+  {
+    category: '💪 Protein & Otak',
+    text: 'Mengapa kekurangan protein dapat memengaruhi suasana hati (mood) mahasiswa?',
+    context: 'Neurotransmitter adalah "kurir kimia" otak yang mengatur emosi, motivasi, dan konsentrasi.',
+    options: ['Protein menyebabkan perut kenyang sehingga pikiran lebih jernih', 'Asam amino dari protein adalah bahan baku neurotransmitter seperti serotonin dan dopamin', 'Protein langsung menjadi energi untuk otak', 'Tidak ada hubungan antara protein dan mood'],
+    correct: 1,
+    explanation: 'Asam amino esensial (triptofan, tirosin) dari protein adalah bahan baku untuk serotonin (mood stabil) dan dopamin (motivasi). Kekurangan protein menyebabkan produksi neurotransmitter menurun, sehingga mahasiswa lebih mudah cemas, depresi, dan kurang termotivasi.'
+  },
+  {
+    category: '💰 Budget Gizi',
+    text: 'Kombinasi makanan mana yang paling efisien secara gizi untuk mahasiswa dengan budget terbatas?',
+    context: 'Budget rata-rata mahasiswa untuk makan adalah Rp 15.000–25.000 per hari.',
+    options: ['Mie instan + minuman bersoda', 'Nasi + tempe/tahu + sayur hijau', 'Roti putih + selai manis', 'Gorengan + kopi manis'],
+    correct: 1,
+    explanation: 'Nasi + tempe/tahu + sayur hijau adalah kombinasi paling optimal untuk budget mahasiswa. Nasi (karbohidrat), tempe/tahu (protein nabati + probiotik), dan sayur (vitamin, mineral, serat) memberikan nutrisi lengkap dengan harga Rp 8.000–12.000.'
+  },
+  {
+    category: '⚡ Energi Belajar',
+    text: 'Mengapa mahasiswa sering merasa ngantuk dan lemas setelah makan siang yang terlalu berat?',
+    context: 'Fenomena ini disebut "postprandial somnolence" atau lebih dikenal sebagai "food coma".',
+    options: ['Tubuh mengalihkan aliran darah ke sistem pencernaan, mengurangi suplai ke otak', 'Karena malas belajar saja', 'Kandungan vitamin dalam makanan menyebabkan kantuk', 'Makanan berat selalu buruk untuk tubuh'],
+    correct: 0,
+    explanation: 'Setelah makan besar, tubuh meningkatkan aliran darah ke saluran cerna untuk membantu pencernaan. Ini sementara mengurangi aliran darah ke otak. Ditambah lonjakan insulin dari karbohidrat sederhana, hasilnya adalah rasa kantuk. Solusi: porsi makan siang sedang, pilih karbohidrat kompleks.'
+  },
+  {
+    category: '💧 Hidrasi',
+    text: 'Berapa persen penurunan hidrasi tubuh sudah dapat menyebabkan penurunan kemampuan kognitif?',
+    context: 'Otak terdiri dari sekitar 75% air. Bahkan dehidrasi ringan dapat memengaruhi fungsinya.',
+    options: ['10–15%', '5–8%', '1–2%', 'Tidak berpengaruh sampai 20%'],
+    correct: 2,
+    explanation: 'Dehidrasi hanya 1–2% saja sudah dapat menyebabkan penurunan konsentrasi, memori jangka pendek, dan kemampuan pemecahan masalah. Rekomendasi: minum 8 gelas (2 liter) air per hari, jangan tunggu sampai haus.'
+  },
+  {
+    category: '🌙 Makan Malam',
+    text: 'Makanan apa yang sebaiknya dihindari di malam hari agar kualitas tidur dan belajar malam tetap optimal?',
+    context: 'Kualitas tidur sangat memengaruhi konsolidasi memori (penyimpanan materi yang baru dipelajari).',
+    options: ['Sup hangat dan sayuran', 'Nasi dengan lauk protein ringan', 'Minuman berkafein, makanan pedas, dan makanan tinggi lemak', 'Pisang dan susu hangat'],
+    correct: 2,
+    explanation: 'Kafein (teh, kopi, minuman energi) menghambat adenosin yang membuat mengantuk. Makanan pedas dan tinggi lemak memperlambat pencernaan dan dapat menyebabkan refluks. Pisang (triptofan + magnesium) dan susu hangat justru membantu tidur nyenyak.'
+  },
+  {
+    category: '🩸 Anemia & Fokus',
+    text: 'Mengapa anemia (kekurangan zat besi) sering menyebabkan mahasiswa sulit berkonsentrasi?',
+    context: 'Anemia defisiensi besi adalah kondisi kesehatan paling umum di kalangan mahasiswi di Indonesia.',
+    options: ['Karena anemia menyebabkan rasa sakit yang mengganggu', 'Zat besi diperlukan untuk membawa oksigen ke otak melalui hemoglobin', 'Kekurangan zat besi menyebabkan tekanan darah tinggi', 'Anemia hanya memengaruhi otot, bukan otak'],
+    correct: 1,
+    explanation: 'Zat besi adalah komponen hemoglobin yang membawa oksigen dari paru-paru ke seluruh tubuh termasuk otak. Kekurangan zat besi → hemoglobin rendah → oksigen ke otak berkurang → pusing, lelah, susah fokus. Sumber zat besi: daging merah, hati, bayam, tempe.'
+  },
+  {
+    category: '🌿 Serat & Otak',
+    text: 'Apa hubungan antara kesehatan usus (gut health) dengan fungsi otak?',
+    context: 'Ilmuwan menyebut usus sebagai "otak kedua" karena memiliki jutaan sel saraf (enteric nervous system).',
+    options: ['Tidak ada hubungan, usus dan otak adalah organ yang berbeda', 'Usus yang sehat memproduksi 90% serotonin tubuh dan berkomunikasi dengan otak melalui saraf vagus', 'Hanya berhubungan saat sedang sakit perut', 'Hubungannya hanya memengaruhi nafsu makan'],
+    correct: 1,
+    explanation: 'Ini disebut "gut-brain axis". Sekitar 90% serotonin tubuh diproduksi di usus! Bakteri baik di usus (yang ditopang oleh serat dari sayur/buah) membantu produksi neurotransmitter dan mengirim sinyal positif ke otak. Itulah mengapa makanan kaya serat membantu mood dan fokus.'
+  },
+  {
+    category: '🎯 Praktis',
+    text: 'Sebagai mahasiswa dengan jadwal padat, mana strategi makan paling realistis untuk menjaga fokus belajar?',
+    context: 'Perubahan kecil yang konsisten lebih efektif daripada perubahan besar yang hanya bertahan sebentar.',
+    options: ['Diet ketat dan menghindari semua makanan yang "tidak sehat"', 'Makan hanya sekali sehari tapi sangat bergizi', 'Sarapan wajib meski kecil, snack protein di sela kuliah, makan siang tidak terlalu berat', 'Beli suplemen vitamin dan skip makanan biasa'],
+    correct: 2,
+    explanation: 'Pendekatan paling realistis: (1) Sarapan minimal — bahkan sepotong roti + telur sudah cukup; (2) Snack protein (telur rebus, kacang) untuk menjaga energi; (3) Makan siang sedang agar tidak ngantuk. Konsistensi lebih penting dari kesempurnaan!'
+  }
+];
+
+let currentQ = 0;
+let score = 0;
+let answers = [];
+let answered = false;
+
+function renderQuiz() {
+  const q = questions[currentQ];
+  const area = document.getElementById('question-area');
+
+  // Dots
+  const dots = document.getElementById('quiz-dots');
+  dots.innerHTML = questions.map((_, i) => `
+    <div class="quiz-dot ${i < currentQ ? 'done' : i === currentQ ? 'current' : ''}"></div>
+  `).join('');
+  document.getElementById('quiz-counter').textContent = (currentQ+1) + ' / ' + questions.length;
+
+  area.innerHTML = `
+    <div class="question-card">
+      <span class="q-category">${q.category}</span>
+      <div class="q-text">${q.text}</div>
+      <div class="q-context">💭 ${q.context}</div>
+      <div class="options-list">
+        ${q.options.map((opt, i) => `
+          <button class="option-btn" id="opt-${i}" onclick="selectAnswer(${i})" ${answered ? 'disabled' : ''}>
+            <span class="option-icon">${String.fromCharCode(65+i)}</span>
+            ${opt}
+          </button>
+        `).join('')}
+      </div>
+      <div class="explanation-box" id="exp-box"></div>
+    </div>
+    ${answered ? `<div style="text-align:right;margin-top:1rem;">
+      <button class="btn btn-primary" onclick="nextQuestion()">
+        ${currentQ < questions.length - 1 ? 'Soal Berikutnya →' : '🏆 Lihat Hasil Quiz'}
+      </button>
+    </div>` : ''}
+  `;
+}
+
+function selectAnswer(idx) {
+  if (answered) return;
+  answered = true;
+  const q = questions[currentQ];
+  const isCorrect = idx === q.correct;
+  if (isCorrect) score++;
+  answers.push({ correct: isCorrect, selected: idx, right: q.correct });
+
+  q.options.forEach((_, i) => {
+    const btn = document.getElementById('opt-' + i);
+    btn.disabled = true;
+    if (i === q.correct) btn.classList.add('correct');
+    else if (i === idx && !isCorrect) btn.classList.add('wrong');
+    else btn.classList.add('revealed');
+  });
+
+  const expBox = document.getElementById('exp-box');
+  expBox.className = 'explanation-box show ' + (isCorrect ? 'correct-exp' : 'wrong-exp');
+  expBox.innerHTML = `
+    <div class="exp-header">${isCorrect ? '✅ Benar!' : '❌ Belum tepat.'}</div>
+    <div class="exp-text">${q.explanation}</div>
+  `;
+
+  // Re-render to show next button
+  renderQuiz();
+}
+
+function nextQuestion() {
+  if (currentQ < questions.length - 1) {
+    currentQ++;
+    answered = false;
+    renderQuiz();
+    window.scrollTo({ top: 200, behavior: 'smooth' });
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  document.getElementById('question-area').innerHTML = '';
+  document.getElementById('quiz-dots').parentElement.style.display = 'none';
+  const card = document.getElementById('result-card');
+  card.classList.add('show');
+
+  const pct = Math.round((score / questions.length) * 100);
+  let grade, msg, ringColor;
+
+  if (pct >= 80) {
+    grade = '🏆 Luar Biasa!';
+    msg = 'Pengetahuan nutrisimu sangat baik! Kamu siap menerapkan pola makan cerdas untuk performa optimal.';
+    ringColor = 'var(--green-fresh)';
+  } else if (pct >= 60) {
+    grade = '👍 Bagus!';
+    msg = 'Pemahamanmu sudah cukup baik. Terus pelajari nutrisi dan terapkan dalam kehidupan sehari-hari!';
+    ringColor = 'var(--amber)';
+  } else {
+    grade = '📚 Terus Belajar!';
+    msg = 'Masih banyak hal menarik tentang nutrisi yang perlu kamu eksplorasi. Jangan menyerah, coba lagi!';
+    ringColor = 'var(--rust)';
+  }
+
+  document.getElementById('result-ring').innerHTML = `
+    <div class="result-percent" style="color:${ringColor}">${pct}%</div>
+    <div class="result-label">${score}/${questions.length} benar</div>
+  `;
+  document.getElementById('result-ring').style.background = ringColor + '20';
+  document.getElementById('result-ring').style.border = '6px solid ' + ringColor;
+  document.getElementById('result-grade').textContent = grade;
+  document.getElementById('result-grade').style.color = ringColor;
+  document.getElementById('result-message').textContent = msg;
+  document.getElementById('sb-benar').textContent = score;
+  document.getElementById('sb-salah').textContent = questions.length - score;
+  document.getElementById('sb-skor').textContent = pct;
+
+  sessionStorage.setItem('nv_quiz_score', pct);
+  sessionStorage.setItem('nv_quiz_done', 'true');
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function restartQuiz() {
+  currentQ = 0; score = 0; answers = []; answered = false;
+  document.getElementById('result-card').classList.remove('show');
+  document.getElementById('quiz-dots').parentElement.style.display = '';
+  renderQuiz();
+}
+
+renderQuiz();
+
+
+</script>
+
+<script src="chatbot.js"></script>
+<script>
+document.querySelector(".page-wrapper") && document.querySelector(".page-wrapper").classList.add("page-enter");
+
+(function() {
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.07 });
+  document.querySelectorAll('.scroll-reveal, .scroll-reveal-left, .scroll-reveal-right').forEach(el => io.observe(el));
+})();
+
+
+(function() {
+  const nama = sessionStorage.getItem('nv_nama');
+  const container = document.getElementById('nav-avatar-slot');
+  if (!container) return;
+  if (nama) {
+    const initials = nama.trim().split(' ').map(w => w[0]).join('').toUpperCase().slice(0,2);
+    container.innerHTML = '<a href="profil.html" class="nav-avatar" title="Profil: ' + nama + '">' + initials + '</a>';
+  } else {
+    // no CTA button on non-home pages
+  }
+})();
+
+</script>
+</body>
+</html>

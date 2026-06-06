@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NutriVision – Makan Cerdas, Belajar Optimal</title>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    :root {
+      --green-deep: #1a3d2b;
+      --green-mid: #2d6a4f;
+      --green-fresh: #40916c;
+      --green-light: #74c69d;
+      --green-pale: #b7e4c7;
+      --green-mist: #d8f3dc;
+      --cream: #f8f4ee;
+      --cream-dark: #ede8df;
+      --amber: #e8a838;
+      --amber-light: #fcd97a;
+      --rust: #c45c26;
+      --text-dark: #1c2b22;
+      --text-mid: #3d5247;
+      --text-light: #6b8c7a;
+      --white: #ffffff;
+      --font-display: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --font-body: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --radius-sm: 8px; --radius-md: 16px; --radius-lg: 24px; --radius-xl: 40px;
+      --shadow-sm: 0 2px 8px rgba(26,61,43,0.08);
+      --shadow-md: 0 8px 24px rgba(26,61,43,0.12);
+      --shadow-lg: 0 16px 48px rgba(26,61,43,0.16);
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+  </style>
+  <style>
+    /* ===== HERO ===== */
+    .hero {
+      min-height: calc(100vh - 68px);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      align-items: center;
+      padding: 5rem 4rem 4rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--green-mist);
+      color: var(--green-deep);
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 7px 16px;
+      border-radius: 50px;
+      margin-bottom: 1.5rem;
+      border: 1px solid var(--green-pale);
+    }
+
+    .hero-tag span { 
+      width: 7px; height: 7px; 
+      border-radius: 50%; 
+      background: var(--green-fresh); 
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%,100% { opacity:1; transform:scale(1); }
+      50% { opacity:0.5; transform:scale(1.5); }
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.4rem, 5vw, 3.8rem);
+      font-weight: 800;
+      line-height: 1.1;
+      color: var(--green-deep);
+      margin-bottom: 1.25rem;
+    }
+
+    .hero-title .highlight {
+      color: var(--green-fresh);
+      position: relative;
+    }
+
+    .hero-title .highlight::after {
+      content: '';
+      position: absolute;
+      bottom: 4px; left: 0; right: 0;
+      height: 6px;
+      background: var(--amber-light);
+      z-index: -1;
+      border-radius: 3px;
+    }
+
+    .hero-desc {
+      font-size: 1.05rem;
+      color: var(--text-mid);
+      line-height: 1.75;
+      margin-bottom: 2rem;
+      max-width: 500px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 2.5rem;
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 2rem;
+    }
+
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stat-number {
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--green-deep);
+      line-height: 1;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--text-light);
+      margin-top: 3px;
+    }
+
+    /* ===== HERO VISUAL ===== */
+    .hero-visual {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .hero-illustration {
+      width: 100%;
+      max-width: 480px;
+      position: relative;
+    }
+
+    .main-card-visual {
+      background: var(--white);
+      border-radius: 28px;
+      padding: 2rem;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid rgba(64,145,108,0.1);
+      animation: float 4s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%,100% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+    }
+
+    .visual-meal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.25rem;
+    }
+
+    .visual-meal-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--green-deep);
+    }
+
+    .visual-meal-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .meal-chip {
+      background: var(--green-mist);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--green-deep);
+    }
+
+    .visual-stats-row {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .visual-stat-chip {
+      flex: 1;
+      background: var(--cream);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .visual-stat-chip .vs-num {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--green-fresh);
+    }
+
+    .visual-stat-chip .vs-lbl {
+      font-size: 0.7rem;
+      color: var(--text-light);
+    }
+
+    /* Floating badges */
+    .float-badge {
+      position: absolute;
+      background: var(--white);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      box-shadow: var(--shadow-md);
+      font-size: 0.8rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      border: 1px solid rgba(64,145,108,0.1);
+    }
+
+    .fb-1 { top: -20px; right: -10px; animation: float 3.5s ease-in-out infinite 0.5s; color: var(--green-deep); }
+    .fb-2 { bottom: 20px; left: -30px; animation: float 4s ease-in-out infinite 1s; color: #9a6c1a; }
+    .fb-3 { top: 50%; right: -40px; transform: translateY(-50%); animation: float 3s ease-in-out infinite 1.5s; color: var(--green-fresh); }
+
+    /* ===== FEATURES ===== */
+    .features-section {
+      background: var(--green-deep);
+      padding: 5rem 2rem;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.5rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .feature-card {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      transition: var(--transition);
+      cursor: pointer;
+      text-decoration: none;
+      display: block;
+    }
+
+    .feature-card:hover {
+      background: rgba(255,255,255,0.12);
+      transform: translateY(-4px);
+      border-color: var(--green-light);
+    }
+
+    .feature-icon {
+      width: 52px; height: 52px;
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.6rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .feature-card h3 {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--white);
+      margin-bottom: 0.5rem;
+    }
+
+    .feature-card p {
+      font-size: 0.88rem;
+      color: var(--green-pale);
+      line-height: 1.65;
+    }
+
+    .feature-arrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--green-light);
+      font-size: 0.83rem;
+      font-weight: 600;
+      margin-top: 1rem;
+    }
+
+    /* ===== HOW IT WORKS ===== */
+    .how-section { padding: 5rem 2rem; }
+
+    .steps-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      max-width: 1100px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .steps-row::before {
+      content: '';
+      position: absolute;
+      top: 32px; left: 60px; right: 60px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--green-mist), var(--green-light), var(--green-mist));
+      z-index: 0;
+    }
+
+    .step-item {
+      text-align: center;
+      padding: 2rem 1.5rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .step-num {
+      width: 56px; height: 56px;
+      border-radius: 50%;
+      background: var(--green-deep);
+      color: var(--white);
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.2rem;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 1rem;
+      border: 4px solid var(--cream);
+    }
+
+    .step-item h4 {
+      font-family: var(--font-display);
+      font-weight: 700;
+      color: var(--green-deep);
+      margin-bottom: 0.4rem;
+    }
+
+    .step-item p {
+      font-size: 0.85rem;
+      color: var(--text-light);
+    }
+
+    /* ===== CTA ===== */
+    .cta-section {
+      background: linear-gradient(135deg, var(--green-mist), var(--cream));
+      padding: 5rem 2rem;
+      text-align: center;
+      border-top: 1px solid var(--green-pale);
+    }
+
+    .cta-section h2 {
+      font-family: var(--font-display);
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 800;
+      color: var(--green-deep);
+      margin-bottom: 1rem;
+    }
+
+    .cta-section p {
+      color: var(--text-mid);
+      font-size: 1rem;
+      margin-bottom: 2rem;
+      max-width: 480px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    @media (max-width: 900px) {
+      .hero {
+        grid-template-columns: 1fr;
+        padding: 3rem 1.5rem;
+        text-align: center;
+      }
+      .hero-actions { justify-content: center; }
+      .hero-stats { justify-content: center; }
+      .hero-visual { display: none; }
+      .steps-row::before { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+
+<!-- ONBOARDING OVERLAY -->
+<div class="onboarding-overlay" id="nv-onboarding" style="display:none;">
+  <div class="onboarding-card">
+    <div class="onboarding-step active" id="ob-step-1">
+      <div style="text-align:center;margin-bottom:1.25rem;">
+        <div style="font-size:3.5rem;margin-bottom:0.75rem;">🥗</div>
+        <h2 style="font-size:1.5rem;font-weight:800;color:#1a3d2b;margin-bottom:0.5rem;">Selamat Datang di NutriVision!</h2>
+        <p style="color:#3d5247;font-size:0.9rem;line-height:1.65;">Platform edukasi gizi untuk mahasiswa. Temukan cara makan cerdas yang meningkatkan performa belajarmu.</p>
+      </div>
+    </div>
+    <div class="onboarding-step" id="ob-step-2">
+      <h3 style="font-weight:800;color:#1a3d2b;margin-bottom:0.5rem;">❓ Tahukah kamu?</h3>
+      <p style="font-size:0.85rem;color:#3d5247;margin-bottom:1rem;line-height:1.6;">Penelitian menunjukkan mahasiswa yang <strong>sarapan rutin</strong> memiliki konsentrasi <strong>20–30% lebih baik</strong> dibanding yang skip sarapan — dan itu bisa dicapai dengan budget <strong>di bawah Rp 10.000</strong>.</p>
+      <div style="background:linear-gradient(135deg,#d8f3dc,#f0faf4);border-radius:14px;padding:14px 16px;margin-bottom:0.75rem;">
+        <div style="font-size:0.82rem;color:#1a3d2b;font-weight:700;margin-bottom:8px;">🧠 Nutrisi → Performa Belajar</div>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;">
+            <span style="color:#3d5247;">Sarapan lengkap</span>
+            <div style="display:flex;gap:3px;">
+              <span style="width:14px;height:8px;background:#40916c;border-radius:3px;display:inline-block;"></span>
+              <span style="width:14px;height:8px;background:#40916c;border-radius:3px;display:inline-block;"></span>
+              <span style="width:14px;height:8px;background:#40916c;border-radius:3px;display:inline-block;"></span>
+              <span style="width:14px;height:8px;background:#40916c;border-radius:3px;display:inline-block;"></span>
+              <span style="width:14px;height:8px;background:#d8f3dc;border-radius:3px;display:inline-block;"></span>
+            </div>
+            <span style="color:#40916c;font-weight:700;font-size:0.78rem;">Fokus tinggi</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;">
+            <span style="color:#3d5247;">Mie instan saja</span>
+            <div style="display:flex;gap:3px;">
+              <span style="width:14px;height:8px;background:#e8a838;border-radius:3px;display:inline-block;"></span>
+              <span style="width:14px;height:8px;background:#e8a838;border-radius:3px;display:inline-block;"></span>
+              <span style="width:14px;height:8px;background:#ede8df;border-radius:3px;display:inline-block;"></span>
+              <span style="width:14px;height:8px;background:#ede8df;border-radius:3px;display:inline-block;"></span>
+              <span style="width:14px;height:8px;background:#ede8df;border-radius:3px;display:inline-block;"></span>
+            </div>
+            <span style="color:#e8a838;font-weight:700;font-size:0.78rem;">Mudah ngantuk</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;">
+            <span style="color:#3d5247;">Skip makan</span>
+            <div style="display:flex;gap:3px;">
+              <span style="width:14px;height:8px;background:#c45c26;border-radius:3px;display:inline-block;"></span>
+              <span style="width:14px;height:8px;background:#ede8df;border-radius:3px;display:inline-block;"></span>
+              <span style="width:14px;height:8px;background:#ede8df;border-radius:3px;display:inline-block;"></span>
+              <span style="width:14px;height:8px;background:#ede8df;border-radius:3px;display:inline-block;"></span>
+              <span style="width:14px;height:8px;background:#ede8df;border-radius:3px;display:inline-block;"></span>
+            </div>
+            <span style="color:#c45c26;font-weight:700;font-size:0.78rem;">Sulit konsentrasi</span>
+          </div>
+        </div>
+      </div>
+      <p style="font-size:0.78rem;color:#6b8c7a;text-align:center;">NutriVision membantu kamu temukan pola makan terbaik sesuai kondisimu.</p>
+    </div>
+    <div class="onboarding-step" id="ob-step-3">
+      <div style="text-align:center;">
+        <div style="font-size:3rem;margin-bottom:0.75rem;">🚀</div>
+        <h3 style="font-weight:800;color:#1a3d2b;margin-bottom:0.75rem;">Siap Mulai?</h3>
+        <p style="color:#3d5247;font-size:0.88rem;margin-bottom:1.5rem;">Tidak perlu daftar. Langsung isi profil dan dapatkan rekomendasimu!</p>
+        <a href="profil.html" class="btn btn-primary" style="width:100%;justify-content:center;" onclick="nvCloseOnboarding()">✅ Mulai Isi Profil</a>
+        <button onclick="nvCloseOnboarding()" style="background:none;border:none;color:#6b8c7a;font-size:0.83rem;cursor:pointer;margin-top:12px;display:block;width:100%;">Lewati, jelajahi dulu →</button>
+      </div>
+    </div>
+    <div class="onboarding-dots">
+      <div class="onboarding-dot active" id="ob-dot-1"></div>
+      <div class="onboarding-dot" id="ob-dot-2"></div>
+      <div class="onboarding-dot" id="ob-dot-3"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;margin-top:1rem;">
+      <button id="ob-prev" onclick="nvObStep(-1)" style="background:none;border:1.5px solid #d8f3dc;color:#3d5247;padding:8px 18px;border-radius:50px;cursor:pointer;font-weight:600;font-size:0.85rem;font-family:inherit;display:none;">← Kembali</button>
+      <button id="ob-next" onclick="nvObStep(1)" style="margin-left:auto;background:#1a3d2b;color:#fff;border:none;padding:9px 22px;border-radius:50px;cursor:pointer;font-weight:600;font-size:0.85rem;font-family:inherit;">Lanjut →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var nvObCurrent = 1;
+function nvObStep(dir) {
+  nvObCurrent = Math.max(1, Math.min(3, nvObCurrent + dir));
+  for (var i = 1; i <= 3; i++) {
+    document.getElementById('ob-step-' + i).classList.toggle('active', i === nvObCurrent);
+    document.getElementById('ob-dot-' + i).classList.toggle('active', i === nvObCurrent);
+  }
+  document.getElementById('ob-prev').style.display = nvObCurrent > 1 ? '' : 'none';
+  document.getElementById('ob-next').style.display = nvObCurrent < 3 ? '' : 'none';
+}
+function nvCloseOnboarding() {
+  document.getElementById('nv-onboarding').style.display = 'none';
+  sessionStorage.setItem('nv_onboarding_done', '1');
+}
+if (!sessionStorage.getItem('nv_onboarding_done') && !sessionStorage.getItem('nv_profil_done')) {
+  document.getElementById('nv-onboarding').style.display = 'flex';
+}
+</script>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <a href="index.html" class="nav-logo">
+    <div class="nav-logo-icon">🥗</div>
+    <span class="nav-logo-text">NutriVision</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html" class="active">Beranda</a></li>
+    <li><a href="profil.html">Profil</a></li>
+    <li><a href="rekomendasi.html">Rekomendasi</a></li>
+    <li><a href="simulasi.html">Simulasi</a></li>
+    <li><a href="quiz.html">Quiz</a></li>
+    <li><a href="insight.html">Insight</a></li>
+  </ul>
+  <div id="nav-avatar-slot" style="display:flex;align-items:center;"></div>
+  <button class="nav-hamburger" onclick="document.getElementById('mobileMenu').classList.toggle('open')" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+<div class="nav-mobile-menu" id="mobileMenu">
+  <a href="index.html">Beranda</a>
+  <a href="profil.html">Profil</a>
+  <a href="rekomendasi.html">Rekomendasi</a>
+  <a href="simulasi.html">Simulasi</a>
+  <a href="quiz.html">Quiz</a>
+  <a href="insight.html">Insight</a>
+</div>
+
+<!-- HERO -->
+<div class="page-wrapper">
+  <section class="hero">
+    <div class="hero-left">
+      <div class="hero-tag">
+        <span></span>
+        Platform Edukasi Gizi Mahasiswa
+      </div>
+      <h1 class="hero-title">
+        Makan Cerdas,<br>
+        <span class="highlight">Belajar Lebih</span><br>
+        Optimal
+      </h1>
+      <p class="hero-desc">
+        NutriVision membantu kamu memahami hubungan antara pola makan dan performa belajar — 
+        dengan rekomendasi yang realistis sesuai budget dan jadwalmu.
+      </p>
+      <div class="hero-actions">
+        <a href="profil.html" class="btn btn-primary">🚀 Mulai Sekarang</a>
+        <a href="#cara-kerja" class="btn btn-secondary">Lihat Cara Kerja</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-item">
+          <span class="stat-number">5</span>
+          <span class="stat-label">Modul Interaktif</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number">50+</span>
+          <span class="stat-label">Menu Rekomendasi</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number">100%</span>
+          <span class="stat-label">Gratis & Berbasis Web</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-visual" style="animation-delay:0.2s">
+      <div class="hero-illustration">
+        <div class="main-card-visual">
+          <div class="visual-meal-header">
+            <div class="visual-meal-title">🍱 Rekomendasi Hari Ini</div>
+            <span class="badge badge-green">Sesuai Budget</span>
+          </div>
+          <div class="visual-meal-grid">
+            <div class="meal-chip">🍚 Nasi + Tempe Goreng</div>
+            <div class="meal-chip">🥚 Telur Rebus</div>
+            <div class="meal-chip">🥦 Sayur Bening</div>
+            <div class="meal-chip">🍌 Pisang</div>
+          </div>
+          <div class="visual-stats-row">
+            <div class="visual-stat-chip">
+              <div class="vs-num">82%</div>
+              <div class="vs-lbl">Energi</div>
+            </div>
+            <div class="visual-stat-chip">
+              <div class="vs-num">76%</div>
+              <div class="vs-lbl">Fokus</div>
+            </div>
+            <div class="visual-stat-chip">
+              <div class="vs-num">Rp18K</div>
+              <div class="vs-lbl">Budget</div>
+            </div>
+          </div>
+        </div>
+        <div class="float-badge fb-1">⚡ Energi Optimal</div>
+        <div class="float-badge fb-2">💰 Budget Friendly</div>
+        <div class="float-badge fb-3">🎯 Fokus Belajar</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="features-section">
+    <div style="max-width:1100px;margin:0 auto 3rem;padding:0 2rem;">
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+        <div>
+          <div class="page-header-tag" style="background:rgba(255,255,255,0.1);color:var(--green-pale);">Fitur Unggulan</div>
+          <h2 class="section-title" style="color:var(--white);margin-top:0.5rem;">Semua yang Kamu Butuhkan</h2>
+        </div>
+      </div>
+    </div>
+    <div class="features-grid">
+      <a href="profil.html" class="feature-card scroll-reveal">
+        <div class="feature-icon" style="background:rgba(116,198,157,0.15);">👤</div>
+        <h3>Profil Personal</h3>
+        <p>Isi profil kebiasaan makan, budget, dan tujuanmu untuk pengalaman yang dipersonalisasi.</p>
+        <span class="feature-arrow">Isi Profil →</span>
+      </a>
+      <a href="rekomendasi.html" class="feature-card scroll-reveal delay-1">
+        <div class="feature-icon" style="background:rgba(232,168,56,0.15);">🍽️</div>
+        <h3>Rekomendasi Menu</h3>
+        <p>Dapatkan saran menu harian yang sehat, bergizi, dan sesuai dengan budget mahasiswamu.</p>
+        <span class="feature-arrow">Lihat Rekomendasi →</span>
+      </a>
+      <a href="simulasi.html" class="feature-card scroll-reveal delay-2">
+        <div class="feature-icon" style="background:rgba(116,198,157,0.15);">📊</div>
+        <h3>Simulasi Dampak</h3>
+        <p>Simulasikan bagaimana pilihan makananmu memengaruhi energi dan fokus belajar secara visual.</p>
+        <span class="feature-arrow">Coba Simulasi →</span>
+      </a>
+      <a href="quiz.html" class="feature-card scroll-reveal delay-3">
+        <div class="feature-icon" style="background:rgba(232,168,56,0.15);">🧠</div>
+        <h3>Mini Quiz</h3>
+        <p>Uji pemahamanmu tentang nutrisi dengan kuis singkat dan kontekstual yang menyenangkan.</p>
+        <span class="feature-arrow">Mulai Quiz →</span>
+      </a>
+      <a href="insight.html" class="feature-card scroll-reveal delay-4">
+        <div class="feature-icon" style="background:rgba(116,198,157,0.15);">💡</div>
+        <h3>Insight Personal</h3>
+        <p>Lihat analisis pola makanmu dan temukan apa yang perlu diperbaiki untuk performa optimal.</p>
+        <span class="feature-arrow">Lihat Insight →</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="how-section" id="cara-kerja">
+    <div class="container" style="text-align:center;margin-bottom:3rem;">
+      <div class="page-header-tag">Cara Kerja</div>
+      <h2 class="section-title" style="margin-top:0.5rem;">4 Langkah Mudah</h2>
+      <p class="section-subtitle">Mulai perjalanan makan cerdas kamu dalam hitungan menit</p>
+    </div>
+    <div class="steps-row">
+      <div class="step-item scroll-reveal">
+        <div class="step-num">1</div>
+        <h4>Isi Profil</h4>
+        <p>Ceritakan tentang kebiasaan makan dan kondisimu</p>
+      </div>
+      <div class="step-item scroll-reveal delay-1">
+        <div class="step-num">2</div>
+        <h4>Terima Rekomendasi</h4>
+        <p>Dapatkan menu yang dipersonalisasi sesuai profilmu</p>
+      </div>
+      <div class="step-item scroll-reveal delay-2">
+        <div class="step-num">3</div>
+        <h4>Simulasi & Quiz</h4>
+        <p>Pahami dampak pilihanmu dan uji pengetahuanmu</p>
+      </div>
+      <div class="step-item scroll-reveal delay-3">
+        <div class="step-num">4</div>
+        <h4>Lihat Insight</h4>
+        <p>Refleksikan dan tingkatkan pola makanmu</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <div class="page-header-tag">Siap Mulai?</div>
+    <h2>Waktunya Makan Lebih Cerdas</h2>
+    <p>Tidak perlu diet ketat. Cukup pilihan yang lebih bijak, dan performa belajarmu akan berubah.</p>
+    <a href="profil.html" class="btn btn-primary" style="font-size:1rem;padding:14px 36px;">
+      Mulai Sekarang →
+    </a>
+  </section>
+
+  <footer class="page-footer">
+    <strong>NutriVision</strong> — Sistem Pembelajaran Interaktif Edukasi Gizi Mahasiswa &nbsp;|&nbsp;
+    LIDM 2026 · Divisi ITDP
+  </footer>
+</div>
+
+
+
+<script src="chatbot.js"></script>
+<script>
+// Page enter animation
+document.querySelector('.page-wrapper') && document.querySelector('.page-wrapper').classList.add('page-enter');
+
+
+// Scroll reveal
+(function() {
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.07 });
+  document.querySelectorAll('.scroll-reveal, .scroll-reveal-left, .scroll-reveal-right').forEach(el => io.observe(el));
+})();
+
+
+// Nav avatar
+(function() {
+  const nama = sessionStorage.getItem('nv_nama');
+  const container = document.getElementById('nav-avatar-slot');
+  if (!container) return;
+  if (nama) {
+    const initials = nama.trim().split(' ').map(w => w[0]).join('').toUpperCase().slice(0,2);
+    container.innerHTML = '<a href="profil.html" class="nav-avatar" title="Profil: ' + nama + '">' + initials + '</a>';
+  } else {
+    container.innerHTML = '<a href="profil.html" class="btn btn-primary" style="padding:7px 16px;font-size:0.83rem;">Mulai Sekarang →</a>';
+  }
+})();
+
+
+</script>
+</body>
+</html>

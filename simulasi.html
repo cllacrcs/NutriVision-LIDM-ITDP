@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <script>if(performance.getEntriesByType("navigation")[0]?.type==="reload"){sessionStorage.clear();}</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Simulasi Dampak – NutriVision</title>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    :root {
+      --green-deep: #1a3d2b;
+      --green-mid: #2d6a4f;
+      --green-fresh: #40916c;
+      --green-light: #74c69d;
+      --green-pale: #b7e4c7;
+      --green-mist: #d8f3dc;
+      --cream: #f8f4ee;
+      --cream-dark: #ede8df;
+      --amber: #e8a838;
+      --amber-light: #fcd97a;
+      --rust: #c45c26;
+      --text-dark: #1c2b22;
+      --text-mid: #3d5247;
+      --text-light: #6b8c7a;
+      --white: #ffffff;
+      --font-display: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --font-body: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --radius-sm: 8px; --radius-md: 16px; --radius-lg: 24px; --radius-xl: 40px;
+      --shadow-sm: 0 2px 8px rgba(26,61,43,0.08);
+      --shadow-md: 0 8px 24px rgba(26,61,43,0.12);
+      --shadow-lg: 0 16px 48px rgba(26,61,43,0.16);
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+  </style>
+  <style>
+    .sim-wrapper { max-width: 950px; margin: 0 auto; padding: 3rem 2rem 5rem; }
+
+    /* Scenario selector */
+    .scenario-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .scenario-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      border: 2px solid var(--cream-dark);
+      cursor: pointer;
+      transition: var(--transition);
+      text-align: center;
+    }
+
+    .scenario-card:hover { border-color: var(--green-light); transform: translateY(-2px); }
+    .scenario-card.selected { border-color: var(--green-fresh); background: var(--green-mist); }
+
+    .sc-emoji { font-size: 2.5rem; margin-bottom: 0.75rem; }
+    .sc-name { font-family: var(--font-display); font-weight: 700; font-size: 0.95rem; color: var(--green-deep); margin-bottom: 0.4rem; }
+    .sc-desc { font-size: 0.78rem; color: var(--text-light); line-height: 1.5; }
+
+    /* Metrics panel */
+    .metrics-panel {
+      background: var(--white);
+      border-radius: var(--radius-xl);
+      padding: 2.5rem;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 2rem;
+      border: 1px solid rgba(64,145,108,0.1);
+    }
+
+    .metrics-title {
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--green-deep);
+      margin-bottom: 0.4rem;
+    }
+
+    .metrics-subtitle { font-size: 0.85rem; color: var(--text-light); margin-bottom: 2rem; }
+
+    .metric-row { margin-bottom: 1.75rem; }
+
+    .metric-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .metric-name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: var(--text-dark);
+    }
+
+    .metric-value {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.1rem;
+    }
+
+    .metric-value.good { color: var(--green-fresh); }
+    .metric-value.mid { color: var(--amber); }
+    .metric-value.bad { color: var(--rust); }
+
+    .metric-bar-track {
+      height: 12px;
+      background: var(--cream-dark);
+      border-radius: 50px;
+      overflow: hidden;
+    }
+
+    .metric-bar-fill {
+      height: 100%;
+      border-radius: 50px;
+      transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .metric-desc { font-size: 0.78rem; color: var(--text-light); margin-top: 5px; }
+
+    /* Time simulation */
+    .timeline-section {
+      background: var(--white);
+      border-radius: var(--radius-xl);
+      padding: 2rem;
+      margin-bottom: 2rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .timeline {
+      display: flex;
+      gap: 0;
+      margin-top: 1.5rem;
+      overflow-x: auto;
+      padding-bottom: 0.5rem;
+    }
+
+    .timeline-item {
+      flex: 1;
+      min-width: 80px;
+      text-align: center;
+      position: relative;
+    }
+
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      top: 20px;
+      left: 50%;
+      right: -50%;
+      height: 2px;
+      background: var(--cream-dark);
+      z-index: 0;
+    }
+
+    .timeline-item:last-child::before { display: none; }
+
+    .tl-dot {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      margin: 0 auto 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+      position: relative;
+      z-index: 1;
+      transition: var(--transition);
+    }
+
+    .tl-time { font-size: 0.72rem; font-weight: 700; color: var(--text-mid); }
+    .tl-label { font-size: 0.73rem; color: var(--text-light); margin-top: 3px; line-height: 1.3; }
+
+    /* Comparison */
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .compare-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      border: 1.5px solid var(--cream-dark);
+    }
+
+    .compare-card.good-card { border-color: var(--green-light); }
+    .compare-card.bad-card { border-color: #fdb8a0; }
+
+    .compare-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 1.25rem;
+    }
+
+    .compare-icon {
+      width: 44px; height: 44px;
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem;
+    }
+
+    .compare-title { font-family: var(--font-display); font-weight: 700; font-size: 0.95rem; color: var(--green-deep); }
+    .compare-sub { font-size: 0.78rem; color: var(--text-light); }
+
+    .compare-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 0.6rem;
+      font-size: 0.83rem;
+      color: var(--text-mid);
+    }
+
+    .compare-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; margin-top: 6px; }
+
+    @media (max-width: 600px) {
+      .comparison-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="index.html" class="nav-logo">
+    <div class="nav-logo-icon">🥗</div>
+    <span class="nav-logo-text">NutriVision</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">Beranda</a></li>
+    <li><a href="profil.html">Profil</a></li>
+    <li><a href="rekomendasi.html">Rekomendasi</a></li>
+    <li><a href="simulasi.html" class="active">Simulasi</a></li>
+    <li><a href="quiz.html">Quiz</a></li>
+    <li><a href="insight.html">Insight</a></li>
+  </ul>
+  <div id="nav-avatar-slot" style="display:flex;align-items:center;"></div>
+  <button class="nav-hamburger" onclick="document.getElementById('mobileMenu').classList.toggle('open')" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+<div class="nav-mobile-menu" id="mobileMenu">
+  <a href="index.html">Beranda</a>
+  <a href="profil.html">Profil</a>
+  <a href="rekomendasi.html">Rekomendasi</a>
+  <a href="simulasi.html">Simulasi</a>
+  <a href="quiz.html">Quiz</a>
+  <a href="insight.html">Insight</a>
+  
+</div>
+
+<div class="page-wrapper">
+  <div class="page-header">
+    <div class="page-header-tag">Interaktif</div>
+    <h1>Simulasi Dampak Pola Makan</h1>
+    <p>Pilih skenario pola makan dan lihat bagaimana pengaruhnya terhadap energi dan fokus belajarmu</p>
+  </div>
+
+  <div class="sim-wrapper">
+
+    <!-- Scenario selector -->
+    <div style="margin-bottom:1rem;">
+      <h2 class="section-title">🎭 Pilih Skenario Pola Makan</h2>
+      <p class="section-subtitle">Klik salah satu skenario untuk melihat simulasinya</p>
+    </div>
+
+    <div class="scenario-grid">
+      <div class="scenario-card scroll-reveal selected" onclick="selectScenario('optimal', this)">
+        <div class="sc-emoji">🌟</div>
+        <div class="sc-name">Optimal</div>
+        <div class="sc-desc">Makan 3x teratur, menu bergizi seimbang sesuai kebutuhan</div>
+      </div>
+      <div class="scenario-card" onclick="selectScenario('skip_sarapan', this)">
+        <div class="sc-emoji">😴</div>
+        <div class="sc-name">Skip Sarapan</div>
+        <div class="sc-desc">Hanya makan siang dan malam, sarapan dilewati</div>
+      </div>
+      <div class="scenario-card" onclick="selectScenario('junk_food', this)">
+        <div class="sc-emoji">🍟</div>
+        <div class="sc-name">Junk Food</div>
+        <div class="sc-desc">Makanan cepat saji, tinggi lemak jenuh dan gula</div>
+      </div>
+      <div class="scenario-card" onclick="selectScenario('kurang_makan', this)">
+        <div class="sc-emoji">😓</div>
+        <div class="sc-name">Kurang Makan</div>
+        <div class="sc-desc">Kalori sangat kurang, sering menunda atau melewati waktu makan</div>
+      </div>
+    </div>
+
+    <!-- Metrics Panel -->
+    <div class="metrics-panel">
+      <div class="metrics-title" id="scenario-title">🌟 Skenario: Pola Makan Optimal</div>
+      <div class="metrics-subtitle" id="scenario-subtitle">Makan teratur 3x sehari dengan menu bergizi seimbang — protein, karbohidrat kompleks, dan sayuran</div>
+
+      <div class="metric-row">
+        <div class="metric-header">
+          <span class="metric-name">⚡ Tingkat Energi</span>
+          <span class="metric-value good" id="val-energi">88%</span>
+        </div>
+        <div class="metric-bar-track">
+          <div class="metric-bar-fill" id="bar-energi" style="width:88%;background:linear-gradient(90deg,var(--green-fresh),var(--green-light))"></div>
+        </div>
+        <div class="metric-desc" id="desc-energi">Glukosa otak stabil sepanjang hari. Tidak mudah lelah saat kuliah atau belajar.</div>
+      </div>
+
+      <div class="metric-row">
+        <div class="metric-header">
+          <span class="metric-name">🎯 Kemampuan Fokus</span>
+          <span class="metric-value good" id="val-fokus">85%</span>
+        </div>
+        <div class="metric-bar-track">
+          <div class="metric-bar-fill" id="bar-fokus" style="width:85%;background:linear-gradient(90deg,#4682b4,#74b4e6)"></div>
+        </div>
+        <div class="metric-desc" id="desc-fokus">Konsentrasi terjaga. Bisa belajar 3–4 jam tanpa distraksi berarti.</div>
+      </div>
+
+      <div class="metric-row">
+        <div class="metric-header">
+          <span class="metric-name">😊 Mood & Motivasi</span>
+          <span class="metric-value good" id="val-mood">80%</span>
+        </div>
+        <div class="metric-bar-track">
+          <div class="metric-bar-fill" id="bar-mood" style="width:80%;background:linear-gradient(90deg,var(--amber),var(--amber-light))"></div>
+        </div>
+        <div class="metric-desc" id="desc-mood">Mood stabil. Motivasi belajar terjaga, tidak mudah frustrasi.</div>
+      </div>
+
+      <div class="metric-row">
+        <div class="metric-header">
+          <span class="metric-name">💤 Kualitas Tidur</span>
+          <span class="metric-value good" id="val-tidur">82%</span>
+        </div>
+        <div class="metric-bar-track">
+          <div class="metric-bar-fill" id="bar-tidur" style="width:82%;background:linear-gradient(90deg,#7b68ee,#a39ee8)"></div>
+        </div>
+        <div class="metric-desc" id="desc-tidur">Tidur nyenyak. Pemulihan otak optimal. Memori belajar tersimpan dengan baik.</div>
+      </div>
+
+      <div class="metric-row">
+        <div class="metric-header">
+          <span class="metric-name">🧠 Performa Akademik (Est.)</span>
+          <span class="metric-value good" id="val-akademik">84%</span>
+        </div>
+        <div class="metric-bar-track">
+          <div class="metric-bar-fill" id="bar-akademik" style="width:84%;background:linear-gradient(90deg,var(--green-deep),var(--green-mid))"></div>
+        </div>
+        <div class="metric-desc" id="desc-akademik">Estimasi kapasitas belajar dan performa ujian berdasarkan kondisi nutrisi.</div>
+      </div>
+    </div>
+
+    <!-- Timeline -->
+    <div class="timeline-section">
+      <h3 class="section-title" style="font-size:1.05rem;">⏰ Kondisi Sepanjang Hari</h3>
+      <p class="section-subtitle">Bagaimana tubuh dan otak kamu berubah dari pagi ke malam</p>
+      <div class="timeline" id="timeline-bar"></div>
+    </div>
+
+    <!-- Comparison -->
+    <div style="margin-bottom:1rem;">
+      <h2 class="section-title">⚖️ Perbandingan Skenario</h2>
+    </div>
+    <div class="comparison-grid">
+      <div class="compare-card good-card">
+        <div class="compare-header">
+          <div class="compare-icon" style="background:var(--green-mist)">✅</div>
+          <div>
+            <div class="compare-title">Pola Makan Baik</div>
+            <div class="compare-sub">Manfaat yang dirasakan</div>
+          </div>
+        </div>
+        <div class="compare-item"><div class="compare-dot" style="background:var(--green-fresh)"></div>Glukosa darah stabil → tidak mudah ngantuk di kelas</div>
+        <div class="compare-item"><div class="compare-dot" style="background:var(--green-fresh)"></div>Protein cukup → neurotransmitter (dopamin, serotonin) diproduksi optimal</div>
+        <div class="compare-item"><div class="compare-dot" style="background:var(--green-fresh)"></div>Zat besi & magnesium → memori dan mood stabil</div>
+        <div class="compare-item"><div class="compare-dot" style="background:var(--green-fresh)"></div>Serat → pencernaan lancar, tidak mudah kembung</div>
+        <div class="compare-item"><div class="compare-dot" style="background:var(--green-fresh)"></div>Waktu tidur berkualitas → belajar lebih efektif keesokan hari</div>
+      </div>
+      <div class="compare-card bad-card">
+        <div class="compare-header">
+          <div class="compare-icon" style="background:#fde8e0">⚠️</div>
+          <div>
+            <div class="compare-title">Pola Makan Buruk</div>
+            <div class="compare-sub">Risiko yang muncul</div>
+          </div>
+        </div>
+        <div class="compare-item"><div class="compare-dot" style="background:var(--rust)"></div>Glukosa tidak stabil → mudah ngantuk, sulit fokus</div>
+        <div class="compare-item"><div class="compare-dot" style="background:var(--rust)"></div>Kurang protein → motivasi rendah, mudah depresi</div>
+        <div class="compare-item"><div class="compare-dot" style="background:var(--rust)"></div>Kurang zat besi → anemia, konsentrasi menurun</div>
+        <div class="compare-item"><div class="compare-dot" style="background:var(--rust)"></div>Tinggi gula → lonjakan energi singkat lalu crash</div>
+        <div class="compare-item"><div class="compare-dot" style="background:var(--rust)"></div>Kumulatif → penurunan IPK, produktivitas akademik</div>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div style="text-align:center;padding:2rem;background:var(--green-mist);border-radius:var(--radius-xl);border:1px solid var(--green-pale);">
+      <h3 style="font-family:var(--font-display);font-weight:700;color:var(--green-deep);margin-bottom:0.5rem;">Siap ubah pola makanmu?</h3>
+      <p style="color:var(--text-mid);font-size:0.9rem;margin-bottom:1.25rem;">Uji pemahamanmu dulu dengan Mini Quiz, lalu lihat insight personalmu!</p>
+      <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+        <a href="quiz.html" class="btn btn-primary">🧠 Mulai Mini Quiz</a>
+        <a href="insight.html" class="btn btn-secondary">💡 Lihat Insight Saya</a>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<footer class="page-footer">
+  <strong>NutriVision</strong> — Sistem Pembelajaran Interaktif Edukasi Gizi Mahasiswa
+</footer>
+
+<script>
+const scenarios = {
+  optimal: {
+    title: '🌟 Skenario: Pola Makan Optimal',
+    subtitle: 'Makan teratur 3x sehari dengan menu bergizi seimbang — protein, karbohidrat kompleks, dan sayuran',
+    energi: { val: 88, cls: 'good', desc: 'Glukosa otak stabil sepanjang hari. Tidak mudah lelah saat kuliah atau belajar.' },
+    fokus:  { val: 85, cls: 'good', desc: 'Konsentrasi terjaga. Bisa belajar 3–4 jam tanpa distraksi berarti.' },
+    mood:   { val: 80, cls: 'good', desc: 'Mood stabil. Motivasi belajar terjaga, tidak mudah frustrasi.' },
+    tidur:  { val: 82, cls: 'good', desc: 'Tidur nyenyak. Pemulihan otak optimal. Memori belajar tersimpan dengan baik.' },
+    akademik: { val: 84, cls: 'good', desc: 'Estimasi kapasitas belajar dan performa ujian berdasarkan kondisi nutrisi.' },
+    timeline: [
+      { time: '07.00', emoji: '🌅', label: 'Sarapan bergizi', level: 'high' },
+      { time: '09.00', emoji: '⚡', label: 'Energi & fokus puncak', level: 'high' },
+      { time: '12.00', emoji: '🍽️', label: 'Makan siang tepat waktu', level: 'high' },
+      { time: '14.00', emoji: '📚', label: 'Fokus terjaga', level: 'mid' },
+      { time: '16.00', emoji: '🍎', label: 'Snack sehat', level: 'high' },
+      { time: '19.00', emoji: '🌙', label: 'Makan malam ringan', level: 'high' },
+      { time: '22.00', emoji: '💤', label: 'Tidur berkualitas', level: 'high' },
+    ]
+  },
+  skip_sarapan: {
+    title: '😴 Skenario: Skip Sarapan',
+    subtitle: 'Hanya makan siang dan malam. Sarapan dilewati karena malas atau terburu-buru.',
+    energi: { val: 52, cls: 'mid', desc: 'Energi rendah pagi hingga siang. Otak kekurangan glukosa sejak jam pertama kuliah.' },
+    fokus:  { val: 45, cls: 'bad', desc: 'Sulit fokus di jam-jam awal. Sering melamun, kurang produktif di kelas pagi.' },
+    mood:   { val: 55, cls: 'mid', desc: 'Mudah irritable (mudah marah/sensitif) akibat kadar gula darah rendah (hypoglycemia).' },
+    tidur:  { val: 65, cls: 'mid', desc: 'Tidur cukup, tapi kualitas belajar malam hari terganggu karena lapar.' },
+    akademik: { val: 58, cls: 'mid', desc: 'Performa belajar di bawah optimal, terutama untuk mata kuliah pagi hari.' },
+    timeline: [
+      { time: '07.00', emoji: '⚠️', label: 'Skip sarapan', level: 'low' },
+      { time: '09.00', emoji: '😵', label: 'Kepala pusing, susah fokus', level: 'low' },
+      { time: '12.00', emoji: '🍽️', label: 'Makan siang berlebih', level: 'mid' },
+      { time: '14.00', emoji: '😴', label: 'Ngantuk berat (sugar crash)', level: 'low' },
+      { time: '16.00', emoji: '🍟', label: 'Ngemil tidak terkontrol', level: 'mid' },
+      { time: '19.00', emoji: '🌙', label: 'Makan malam banyak', level: 'mid' },
+      { time: '22.00', emoji: '😰', label: 'Tidur kurang nyenyak', level: 'mid' },
+    ]
+  },
+  junk_food: {
+    title: '🍟 Skenario: Junk Food',
+    subtitle: 'Makanan cepat saji: tinggi lemak jenuh, natrium, gula tambahan. Sering makan gorengan, minuman manis, mie instan.',
+    energi: { val: 40, cls: 'bad', desc: 'Energi tidak stabil. Lonjakan singkat setelah makan, lalu crash drastis 1–2 jam kemudian.' },
+    fokus:  { val: 38, cls: 'bad', desc: 'Fokus sangat terganggu. Peradangan ringan akibat makanan ultra-proses memengaruhi fungsi otak.' },
+    mood:   { val: 45, cls: 'bad', desc: 'Mood fluktuatif. Tinggi gula → lonjakan dopamin sesaat, lalu drop drastis.' },
+    tidur:  { val: 48, cls: 'bad', desc: 'Kafein dan natrium berlebih mengganggu kualitas tidur. Sering terbangun di tengah malam.' },
+    akademik: { val: 42, cls: 'bad', desc: 'Performa belajar jauh di bawah potensi. Sulit mengingat materi dan mudah kehilangan konsentrasi.' },
+    timeline: [
+      { time: '07.00', emoji: '☕', label: 'Kopi + gorengan saja', level: 'low' },
+      { time: '09.00', emoji: '⚡', label: 'Lonjakan energi sesaat', level: 'mid' },
+      { time: '11.00', emoji: '😵', label: 'Crash energi', level: 'low' },
+      { time: '12.00', emoji: '🍟', label: 'Junk food lagi', level: 'low' },
+      { time: '14.00', emoji: '🥱', label: 'Ngantuk, malas belajar', level: 'low' },
+      { time: '19.00', emoji: '🍜', label: 'Mie instan/junk food', level: 'low' },
+      { time: '22.00', emoji: '😤', label: 'Susah tidur (kembung)', level: 'low' },
+    ]
+  },
+  kurang_makan: {
+    title: '😓 Skenario: Kurang Makan',
+    subtitle: 'Kalori sangat kurang dari kebutuhan. Sering menunda makan karena sibuk atau tidak ada uang.',
+    energi: { val: 30, cls: 'bad', desc: 'Tubuh masuk mode hemat energi. Lemas, tidak bertenaga untuk aktivitas apapun.' },
+    fokus:  { val: 28, cls: 'bad', desc: 'Otak kekurangan glukosa dan nutrisi esensial. Sangat sulit berkonsentrasi.' },
+    mood:   { val: 35, cls: 'bad', desc: 'Mudah depresi, cemas, dan menangis. Kekurangan nutrisi langsung memengaruhi produksi serotonin.' },
+    tidur:  { val: 40, cls: 'bad', desc: 'Lapar kronis mengganggu tidur. Sering terbangun, tidak bisa mencapai deep sleep.' },
+    akademik: { val: 32, cls: 'bad', desc: 'Kapasitas belajar sangat rendah. Otak tidak punya "bahan bakar" untuk memproses informasi baru.' },
+    timeline: [
+      { time: '07.00', emoji: '❌', label: 'Tidak sarapan', level: 'low' },
+      { time: '09.00', emoji: '😵', label: 'Pusing, gemetar', level: 'low' },
+      { time: '12.00', emoji: '❌', label: 'Lewati makan siang', level: 'low' },
+      { time: '14.00', emoji: '🪫', label: 'Sangat lemas', level: 'low' },
+      { time: '17.00', emoji: '🍪', label: 'Makan snack seadanya', level: 'low' },
+      { time: '19.00', emoji: '🍽️', label: 'Makan malam sedikit', level: 'low' },
+      { time: '22.00', emoji: '😢', label: 'Tidur kelaparan', level: 'low' },
+    ]
+  }
+};
+
+let currentScenario = 'optimal';
+
+function selectScenario(key, el) {
+  document.querySelectorAll('.scenario-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  currentScenario = key;
+  updateMetrics(scenarios[key]);
+}
+
+function updateMetrics(s) {
+  document.getElementById('scenario-title').textContent = s.title;
+  document.getElementById('scenario-subtitle').textContent = s.subtitle;
+
+  ['energi','fokus','mood','tidur','akademik'].forEach(k => {
+    const d = s[k];
+    const valEl = document.getElementById('val-'+k);
+    const barEl = document.getElementById('bar-'+k);
+    valEl.textContent = d.val + '%';
+    valEl.className = 'metric-value ' + d.cls;
+    barEl.style.width = d.val + '%';
+    document.getElementById('desc-'+k).textContent = d.desc;
+  });
+
+  renderTimeline(s.timeline);
+}
+
+function renderTimeline(items) {
+  const colors = { high: 'var(--green-fresh)', mid: 'var(--amber)', low: 'var(--rust)' };
+  const bgs = { high: 'var(--green-mist)', mid: '#fef3dc', low: '#fde8e0' };
+  const bar = document.getElementById('timeline-bar');
+  bar.innerHTML = items.map(item => `
+    <div class="timeline-item">
+      <div class="tl-dot" style="background:${bgs[item.level]};border:2px solid ${colors[item.level]}">
+        ${item.emoji}
+      </div>
+      <div class="tl-time">${item.time}</div>
+      <div class="tl-label">${item.label}</div>
+    </div>
+  `).join('');
+}
+
+// init
+updateMetrics(scenarios['optimal']);
+
+
+</script>
+
+<script src="chatbot.js"></script>
+<script>
+document.querySelector(".page-wrapper") && document.querySelector(".page-wrapper").classList.add("page-enter");
+
+(function() {
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.07 });
+  document.querySelectorAll('.scroll-reveal, .scroll-reveal-left, .scroll-reveal-right').forEach(el => io.observe(el));
+})();
+
+
+(function() {
+  const nama = sessionStorage.getItem('nv_nama');
+  const container = document.getElementById('nav-avatar-slot');
+  if (!container) return;
+  if (nama) {
+    const initials = nama.trim().split(' ').map(w => w[0]).join('').toUpperCase().slice(0,2);
+    container.innerHTML = '<a href="profil.html" class="nav-avatar" title="Profil: ' + nama + '">' + initials + '</a>';
+  } else {
+    // no CTA button on non-home pages
+  }
+})();
+
+</script>
+</body>
+</html>

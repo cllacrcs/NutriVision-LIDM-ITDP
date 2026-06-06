@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <script>if(performance.getEntriesByType("navigation")[0]?.type==="reload"){sessionStorage.clear();}</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Profil Saya – NutriVision</title>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    :root {
+      --green-deep: #1a3d2b;
+      --green-mid: #2d6a4f;
+      --green-fresh: #40916c;
+      --green-light: #74c69d;
+      --green-pale: #b7e4c7;
+      --green-mist: #d8f3dc;
+      --cream: #f8f4ee;
+      --cream-dark: #ede8df;
+      --amber: #e8a838;
+      --amber-light: #fcd97a;
+      --rust: #c45c26;
+      --text-dark: #1c2b22;
+      --text-mid: #3d5247;
+      --text-light: #6b8c7a;
+      --white: #ffffff;
+      --font-display: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --font-body: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --radius-sm: 8px; --radius-md: 16px; --radius-lg: 24px; --radius-xl: 40px;
+      --shadow-sm: 0 2px 8px rgba(26,61,43,0.08);
+      --shadow-md: 0 8px 24px rgba(26,61,43,0.12);
+      --shadow-lg: 0 16px 48px rgba(26,61,43,0.16);
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+  </style>
+  <style>
+    .profil-wrapper {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 3rem 2rem 5rem;
+    }
+
+    /* Progress Steps */
+    .steps-indicator {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      margin-bottom: 2.5rem;
+    }
+
+    .step-dot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .step-circle {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.9rem;
+      border: 2px solid var(--green-pale);
+      background: var(--white);
+      color: var(--text-light);
+      transition: var(--transition);
+    }
+
+    .step-dot.active .step-circle {
+      background: var(--green-deep);
+      border-color: var(--green-deep);
+      color: var(--white);
+      box-shadow: 0 4px 12px rgba(26,61,43,0.25);
+    }
+
+    .step-dot.done .step-circle {
+      background: var(--green-light);
+      border-color: var(--green-light);
+      color: var(--white);
+    }
+
+    .step-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-light);
+      white-space: nowrap;
+    }
+
+    .step-dot.active .step-label { color: var(--green-deep); }
+
+    .step-line {
+      flex: 1;
+      height: 2px;
+      background: var(--green-pale);
+      margin: 0 4px;
+      margin-bottom: 22px;
+      max-width: 80px;
+      transition: var(--transition);
+    }
+
+    .step-line.done { background: var(--green-light); }
+
+    /* Form panels */
+    .form-panel {
+      display: none;
+      animation: slideIn 0.4s ease;
+    }
+
+    .form-panel.active { display: block; }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .panel-header {
+      margin-bottom: 2rem;
+    }
+
+    .panel-header h2 {
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--green-deep);
+      margin-bottom: 0.4rem;
+    }
+
+    .panel-header p {
+      color: var(--text-light);
+      font-size: 0.93rem;
+    }
+
+    /* Form elements */
+    .form-group { margin-bottom: 1.5rem; }
+
+    .form-label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--text-dark);
+      margin-bottom: 0.5rem;
+    }
+
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1.5px solid var(--cream-dark);
+      border-radius: var(--radius-md);
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      color: var(--text-dark);
+      background: var(--white);
+      transition: var(--transition);
+      outline: none;
+    }
+
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: var(--green-fresh);
+      box-shadow: 0 0 0 3px rgba(64,145,108,0.12);
+    }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+    /* Chip selects */
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .chip {
+      padding: 8px 16px;
+      border-radius: 50px;
+      border: 1.5px solid var(--cream-dark);
+      background: var(--white);
+      color: var(--text-mid);
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+      user-select: none;
+    }
+
+    .chip:hover { border-color: var(--green-fresh); color: var(--green-deep); }
+
+    .chip.selected {
+      background: var(--green-mist);
+      border-color: var(--green-fresh);
+      color: var(--green-deep);
+      font-weight: 600;
+    }
+
+    /* Range slider */
+    .range-wrap { position: relative; }
+
+    .form-range {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      background: var(--cream-dark);
+      outline: none;
+      margin: 8px 0;
+    }
+
+    .form-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      background: var(--green-deep);
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(26,61,43,0.25);
+    }
+
+    .range-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--text-light);
+      margin-top: 4px;
+    }
+
+    .range-value {
+      display: inline-block;
+      background: var(--green-deep);
+      color: var(--white);
+      padding: 2px 10px;
+      border-radius: 50px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-left: 8px;
+    }
+
+    /* Radio cards */
+    .radio-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .radio-card {
+      border: 1.5px solid var(--cream-dark);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      cursor: pointer;
+      transition: var(--transition);
+      text-align: center;
+      background: var(--white);
+    }
+
+    .radio-card:hover { border-color: var(--green-fresh); }
+
+    .radio-card.selected {
+      border-color: var(--green-fresh);
+      background: var(--green-mist);
+    }
+
+    .radio-card .rc-icon { font-size: 1.8rem; margin-bottom: 0.4rem; }
+    .radio-card .rc-label { font-size: 0.83rem; font-weight: 600; color: var(--text-dark); }
+    .radio-card .rc-sub { font-size: 0.75rem; color: var(--text-light); }
+
+    /* Budget section */
+    .budget-display {
+      background: var(--green-mist);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .budget-icon { font-size: 2rem; }
+
+    .budget-amount {
+      font-family: var(--font-display);
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--green-deep);
+    }
+
+    .budget-label { font-size: 0.8rem; color: var(--text-light); }
+
+    /* Navigation buttons */
+    .form-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 2.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--cream-dark);
+    }
+
+    .progress-mini {
+      font-size: 0.8rem;
+      color: var(--text-light);
+    }
+
+    /* Success state */
+    .success-state {
+      text-align: center;
+      padding: 3rem 2rem;
+    }
+
+    .success-icon {
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      background: var(--green-mist);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.5rem;
+      margin: 0 auto 1.5rem;
+      animation: pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes pop {
+      from { transform: scale(0); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    @media (max-width: 600px) {
+      .form-row { grid-template-columns: 1fr; }
+    }
+
+    /* ===== POPUP MODAL ===== */
+    .nv-overlay {
+      position: fixed; inset: 0;
+      background: rgba(26,61,43,0.45);
+      backdrop-filter: blur(4px);
+      z-index: 9998;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .nv-overlay.show { opacity: 1; pointer-events: auto; }
+
+    .nv-modal {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 2rem 2rem 1.75rem;
+      max-width: 380px; width: 90%;
+      box-shadow: var(--shadow-lg);
+      transform: translateY(20px) scale(0.96);
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      text-align: center;
+    }
+    .nv-overlay.show .nv-modal { transform: translateY(0) scale(1); }
+
+    .nv-modal-icon {
+      font-size: 2.8rem;
+      margin-bottom: 0.75rem;
+      display: block;
+    }
+    .nv-modal-title {
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--green-deep);
+      margin-bottom: 0.5rem;
+    }
+    .nv-modal-body {
+      font-size: 0.9rem;
+      color: var(--text-mid);
+      line-height: 1.6;
+      margin-bottom: 1.5rem;
+    }
+    .nv-modal-body ul {
+      text-align: left;
+      margin: 0.5rem 0 0;
+      padding-left: 1.2rem;
+    }
+    .nv-modal-body ul li { margin-bottom: 0.25rem; }
+    .nv-modal-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: var(--green-deep);
+      color: var(--white);
+      font-weight: 700;
+      font-size: 0.95rem;
+      border: none;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .nv-modal-btn:hover { background: var(--green-mid); }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="index.html" class="nav-logo">
+    <div class="nav-logo-icon">🥗</div>
+    <span class="nav-logo-text">NutriVision</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">Beranda</a></li>
+    <li><a href="profil.html" class="active">Profil</a></li>
+    <li><a href="rekomendasi.html">Rekomendasi</a></li>
+    <li><a href="simulasi.html">Simulasi</a></li>
+    <li><a href="quiz.html">Quiz</a></li>
+    <li><a href="insight.html">Insight</a></li>
+  </ul>
+  <div id="nav-avatar-slot" style="display:flex;align-items:center;"></div>
+  <button class="nav-hamburger" onclick="document.getElementById('mobileMenu').classList.toggle('open')" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+<div class="nav-mobile-menu" id="mobileMenu">
+  <a href="index.html">Beranda</a>
+  <a href="profil.html">Profil</a>
+  <a href="rekomendasi.html">Rekomendasi</a>
+  <a href="simulasi.html">Simulasi</a>
+  <a href="quiz.html">Quiz</a>
+  <a href="insight.html">Insight</a>
+  
+</div>
+
+<div class="nv-overlay" id="nv-overlay" onclick="closeModal()">
+  <div class="nv-modal" onclick="event.stopPropagation()">
+    <span class="nv-modal-icon" id="nv-modal-icon">⚠️</span>
+    <div class="nv-modal-title" id="nv-modal-title">Data Belum Lengkap</div>
+    <div class="nv-modal-body" id="nv-modal-body"></div>
+    <button class="nv-modal-btn" onclick="closeModal()">Oke, saya lengkapi dulu</button>
+  </div>
+</div>
+
+<div class="page-wrapper">
+  <div class="page-header">
+    <div class="page-header-tag">Langkah 1 dari 5</div>
+    <h1>Profil Kamu</h1>
+    <p>Ceritakan sedikit tentang dirimu agar kami bisa memberikan rekomendasi yang paling sesuai</p>
+  </div>
+
+  <div class="profil-wrapper">
+
+    <!-- Steps indicator -->
+    <div class="steps-indicator">
+      <div class="step-dot active" id="dot-1" onclick="goToStep(1)">
+        <div class="step-circle">1</div>
+        <span class="step-label">Identitas</span>
+      </div>
+      <div class="step-line" id="line-1"></div>
+      <div class="step-dot" id="dot-2" onclick="goToStep(2)">
+        <div class="step-circle">2</div>
+        <span class="step-label">Pola Makan</span>
+      </div>
+      <div class="step-line" id="line-2"></div>
+      <div class="step-dot" id="dot-3" onclick="goToStep(3)">
+        <div class="step-circle">3</div>
+        <span class="step-label">Kesehatan</span>
+      </div>
+      <div class="step-line" id="line-3"></div>
+      <div class="step-dot" id="dot-4" onclick="goToStep(4)">
+        <div class="step-circle">4</div>
+        <span class="step-label">Tujuan</span>
+      </div>
+    </div>
+
+    <!-- ========== STEP 1 - IDENTITAS ========== -->
+    <div class="card form-panel active" id="panel-1">
+      <div class="panel-header">
+        <h2>👋 Halo! Kenalin diri kamu dulu</h2>
+        <p>Data ini hanya digunakan untuk mempersonalisasi rekomendasimu</p>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Nama Lengkap</label>
+          <input type="text" class="form-input" id="nama" placeholder="Nama kamu..." />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <select class="form-select" id="status">
+            <option value="">Pilih status...</option>
+            <option value="s1">Mahasiswa S1</option>
+            <option value="s2">Mahasiswa S2</option>
+            <option value="d3">Mahasiswa D3/D4</option>
+            <option value="dosen">Dosen</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Jenis Kelamin</label>
+        <div class="chip-group">
+          <div class="chip" onclick="selectChip(this, 'gender')">👨 Laki-laki</div>
+          <div class="chip" onclick="selectChip(this, 'gender')">👩 Perempuan</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">
+          Usia &nbsp;
+          <span class="range-value" id="usia-val">20</span>
+        </label>
+        <div class="range-wrap">
+          <input type="range" class="form-range" id="usia" min="17" max="60" value="20"
+            oninput="document.getElementById('usia-val').textContent = this.value + ' tahun'" />
+          <div class="range-labels"><span>17 tahun</span><span>60 tahun</span></div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Aktivitas Fisik Harian</label>
+        <div class="radio-cards">
+          <div class="radio-card" onclick="selectRadio(this, 'aktivitas')">
+            <div class="rc-icon">🪑</div>
+            <div class="rc-label">Sedentary</div>
+            <div class="rc-sub">Mayoritas duduk</div>
+          </div>
+          <div class="radio-card" onclick="selectRadio(this, 'aktivitas')">
+            <div class="rc-icon">🚶</div>
+            <div class="rc-label">Ringan</div>
+            <div class="rc-sub">Jalan-jalan ringan</div>
+          </div>
+          <div class="radio-card" onclick="selectRadio(this, 'aktivitas')">
+            <div class="rc-icon">🏃</div>
+            <div class="rc-label">Aktif</div>
+            <div class="rc-sub">Olahraga rutin</div>
+          </div>
+          <div class="radio-card" onclick="selectRadio(this, 'aktivitas')">
+            <div class="rc-icon">💪</div>
+            <div class="rc-label">Sangat Aktif</div>
+            <div class="rc-sub">Gym / atlet</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-nav">
+        <span class="progress-mini">1 / 4 langkah</span>
+        <button class="btn btn-primary" onclick="nextStep(2)">Lanjut →</button>
+      </div>
+    </div>
+
+    <!-- ========== STEP 2 - POLA MAKAN ========== -->
+    <div class="card form-panel" id="panel-2">
+      <div class="panel-header">
+        <h2>🍽️ Ceritakan pola makanmu</h2>
+        <p>Ini akan membantu kami menyesuaikan rekomendasi yang realistis</p>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Budget Makan Harian</label>
+        <div class="budget-display">
+          <span class="budget-icon">💰</span>
+          <div>
+            <div class="budget-amount" id="budget-display">Rp 25.000</div>
+            <div class="budget-label">per hari</div>
+          </div>
+        </div>
+        <input type="range" class="form-range" id="budget" min="10000" max="100000" step="5000" value="25000"
+          oninput="updateBudget(this.value)" />
+        <div class="range-labels"><span>Rp 10.000</span><span>Rp 100.000</span></div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Frekuensi Makan per Hari</label>
+        <div class="chip-group">
+          <div class="chip" onclick="selectChip(this, 'freq')">1x sehari</div>
+          <div class="chip" onclick="selectChip(this, 'freq')">2x sehari</div>
+          <div class="chip selected" onclick="selectChip(this, 'freq')">3x sehari</div>
+          <div class="chip" onclick="selectChip(this, 'freq')">4x+ sehari</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Waktu Makan yang Sering Dilewati</label>
+        <div class="chip-group">
+          <div class="chip" onclick="toggleChip(this)">🌅 Sarapan</div>
+          <div class="chip" onclick="toggleChip(this)">☀️ Makan Siang</div>
+          <div class="chip" onclick="toggleChip(this)">🌙 Makan Malam</div>
+          <div class="chip" onclick="toggleChip(this)">🍎 Snack</div>
+          <div class="chip" onclick="toggleChip(this)">✅ Tidak ada</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Preferensi Makanan</label>
+        <div class="chip-group">
+          <div class="chip" onclick="toggleChip(this)">🥩 Suka daging</div>
+          <div class="chip" onclick="toggleChip(this)">🐟 Suka ikan</div>
+          <div class="chip" onclick="toggleChip(this)">🌱 Nabati/vegetarian</div>
+          <div class="chip" onclick="toggleChip(this)">🌶️ Suka pedas</div>
+          <div class="chip" onclick="toggleChip(this)">🍜 Suka berkuah</div>
+          <div class="chip" onclick="toggleChip(this)">🍳 Suka digoreng</div>
+        </div>
+      </div>
+
+      <div class="form-nav">
+        <button class="btn btn-secondary" onclick="nextStep(1)">← Kembali</button>
+        <span class="progress-mini">2 / 4 langkah</span>
+        <button class="btn btn-primary" onclick="nextStep(3)">Lanjut →</button>
+      </div>
+    </div>
+
+    <!-- ========== STEP 3 - KESEHATAN ========== -->
+    <div class="card form-panel" id="panel-3">
+      <div class="panel-header">
+        <h2>❤️ Kondisi Kesehatan</h2>
+        <p>Opsional — untuk rekomendasi yang lebih aman dan tepat</p>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Alergi atau Pantangan Makanan</label>
+        <div class="chip-group">
+          <div class="chip" onclick="toggleChip(this)">🥜 Kacang</div>
+          <div class="chip" onclick="toggleChip(this)">🦐 Seafood</div>
+          <div class="chip" onclick="toggleChip(this)">🥛 Laktosa</div>
+          <div class="chip" onclick="toggleChip(this)">🌾 Gluten</div>
+          <div class="chip" onclick="toggleChip(this)">🥚 Telur</div>
+          <div class="chip" onclick="toggleChip(this)">Tidak ada</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Kondisi Kesehatan (jika ada)</label>
+        <div class="chip-group">
+          <div class="chip" onclick="toggleChip(this)">🩸 Anemia</div>
+          <div class="chip" onclick="toggleChip(this)">🩺 Diabetes</div>
+          <div class="chip" onclick="toggleChip(this)">❤️ Hipertensi</div>
+          <div class="chip" onclick="toggleChip(this)">🏋️ Obesitas</div>
+          <div class="chip" onclick="toggleChip(this)">⚖️ Kurus/kurang berat</div>
+          <div class="chip selected" onclick="toggleChip(this)">✅ Sehat / tidak ada</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Jadwal Makan Teratur? (Seberapa sering kamu makan di jam yang sama?)</label>
+        <div class="radio-cards">
+          <div class="radio-card" onclick="selectRadio(this, 'jadwal')">
+            <div class="rc-icon">😅</div>
+            <div class="rc-label">Jarang</div>
+            <div class="rc-sub">Tidak tentu</div>
+          </div>
+          <div class="radio-card" onclick="selectRadio(this, 'jadwal')">
+            <div class="rc-icon">🤔</div>
+            <div class="rc-label">Kadang-kadang</div>
+            <div class="rc-sub">2-3x seminggu</div>
+          </div>
+          <div class="radio-card selected" onclick="selectRadio(this, 'jadwal')">
+            <div class="rc-icon">😊</div>
+            <div class="rc-label">Cukup teratur</div>
+            <div class="rc-sub">Kebanyakan</div>
+          </div>
+          <div class="radio-card" onclick="selectRadio(this, 'jadwal')">
+            <div class="rc-icon">💯</div>
+            <div class="rc-label">Sangat teratur</div>
+            <div class="rc-sub">Selalu on-time</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-nav">
+        <button class="btn btn-secondary" onclick="nextStep(2)">← Kembali</button>
+        <span class="progress-mini">3 / 4 langkah</span>
+        <button class="btn btn-primary" onclick="nextStep(4)">Lanjut →</button>
+      </div>
+    </div>
+
+    <!-- ========== STEP 4 - TUJUAN ========== -->
+    <div class="card form-panel" id="panel-4">
+      <div class="panel-header">
+        <h2>🎯 Apa tujuanmu?</h2>
+        <p>Ini akan menentukan insight dan rekomendasi yang kami tampilkan</p>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Prioritas Utama</label>
+        <div class="radio-cards">
+          <div class="radio-card" onclick="selectRadio(this, 'prioritas')">
+            <div class="rc-icon">🎯</div>
+            <div class="rc-label">Fokus Belajar</div>
+            <div class="rc-sub">Meningkatkan konsentrasi</div>
+          </div>
+          <div class="radio-card" onclick="selectRadio(this, 'prioritas')">
+            <div class="rc-icon">⚡</div>
+            <div class="rc-label">Energi Optimal</div>
+            <div class="rc-sub">Tidak mudah lelah</div>
+          </div>
+          <div class="radio-card selected" onclick="selectRadio(this, 'prioritas')">
+            <div class="rc-icon">⚖️</div>
+            <div class="rc-label">Seimbang</div>
+            <div class="rc-sub">Semua aspek</div>
+          </div>
+          <div class="radio-card" onclick="selectRadio(this, 'prioritas')">
+            <div class="rc-icon">💰</div>
+            <div class="rc-label">Hemat Budget</div>
+            <div class="rc-sub">Gizi optimal & murah</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Seberapa sering kamu sulit konsentrasi saat belajar?</label>
+        <div class="chip-group">
+          <div class="chip" onclick="selectChip(this, 'fokus')">Hampir tidak pernah</div>
+          <div class="chip" onclick="selectChip(this, 'fokus')">1-2x seminggu</div>
+          <div class="chip selected" onclick="selectChip(this, 'fokus')">3-4x seminggu</div>
+          <div class="chip" onclick="selectChip(this, 'fokus')">Hampir setiap hari</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Hal yang paling ingin kamu pelajari dari NutriVision</label>
+        <div class="chip-group">
+          <div class="chip" onclick="toggleChip(this)">🧠 Nutrisi & otak</div>
+          <div class="chip" onclick="toggleChip(this)">🍽️ Menu hemat bergizi</div>
+          <div class="chip" onclick="toggleChip(this)">⏰ Waktu makan ideal</div>
+          <div class="chip" onclick="toggleChip(this)">😴 Pola makan & tidur</div>
+          <div class="chip" onclick="toggleChip(this)">💧 Hidrasi</div>
+          <div class="chip" onclick="toggleChip(this)">📊 Semua topik</div>
+        </div>
+      </div>
+
+      <div class="form-nav">
+        <button class="btn btn-secondary" onclick="nextStep(3)">← Kembali</button>
+        <span class="progress-mini">4 / 4 langkah</span>
+        <button class="btn btn-accent" onclick="submitProfile()">✅ Simpan Profil</button>
+      </div>
+    </div>
+
+    <!-- SUCCESS -->
+    <div class="card form-panel" id="panel-success">
+      <div class="success-state">
+        <div class="success-icon">🎉</div>
+        <h2 style="font-family:var(--font-display);font-size:1.8rem;font-weight:800;color:var(--green-deep);margin-bottom:0.75rem;">
+          Profil Tersimpan!
+        </h2>
+        <div id="profil-summary" style="background:var(--cream);border-radius:12px;padding:1.2rem 1.5rem;margin-bottom:1.5rem;text-align:left;font-size:0.92rem;color:var(--text-mid);line-height:1.8;"></div>
+        <p style="color:var(--text-mid);margin-bottom:2rem;">
+          Yuk lanjut ke halaman berikutnya!
+        </p>
+        <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+          <a href="rekomendasi.html" class="btn btn-primary">🍽️ Lihat Rekomendasi Menu →</a>
+          <a href="simulasi.html" class="btn btn-secondary">📊 Coba Simulasi</a>
+          <button class="btn btn-secondary" onclick="editProfile()" style="margin-top:0;">✏️ Edit Profil</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<footer class="page-footer">
+  <strong>NutriVision</strong> — Sistem Pembelajaran Interaktif Edukasi Gizi Mahasiswa
+</footer>
+
+<script>
+  let currentStep = 1;
+
+  function updateBudget(val) {
+    const n = parseInt(val);
+    document.getElementById('budget-display').textContent = 'Rp ' + n.toLocaleString('id-ID');
+  }
+
+  function selectChip(el, group) {
+    document.querySelectorAll(`[onclick*="selectChip"][onclick*="${group}"]`).forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+  }
+
+  function toggleChip(el) {
+    el.classList.toggle('selected');
+  }
+
+  function selectRadio(el, group) {
+    el.closest('.radio-cards').querySelectorAll('.radio-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+  }
+
+  // ===== POPUP HELPERS =====
+  function showModal(icon, title, bodyHtml) {
+    document.getElementById('nv-modal-icon').textContent = icon;
+    document.getElementById('nv-modal-title').textContent = title;
+    document.getElementById('nv-modal-body').innerHTML = bodyHtml;
+    document.getElementById('nv-overlay').classList.add('show');
+  }
+
+  function closeModal() {
+    document.getElementById('nv-overlay').classList.remove('show');
+  }
+
+  // ===== VALIDASI PER STEP =====
+  function validateStep(step) {
+    const missing = [];
+
+    if (step === 1) {
+      const nama = document.getElementById('nama').value.trim();
+      const status = document.getElementById('status').value;
+      const gender = document.querySelector('[onclick*="selectChip"][onclick*="gender"].selected');
+      const aktivitas = document.querySelector('.radio-cards .radio-card[onclick*="aktivitas"].selected');
+
+      if (!nama) missing.push('Nama Lengkap');
+      if (!status) missing.push('Status (Mahasiswa/Dosen)');
+      if (!gender) missing.push('Jenis Kelamin');
+      if (!aktivitas) missing.push('Aktivitas Fisik Harian');
+    }
+
+    if (step === 2) {
+      const freq = document.querySelector('[onclick*="selectChip"][onclick*="freq"].selected');
+      const skipMakan = document.querySelectorAll('#panel-2 .chip-group')[1]?.querySelectorAll('.chip.selected');
+      const prefMakan = document.querySelectorAll('#panel-2 .chip-group')[2]?.querySelectorAll('.chip.selected');
+
+      if (!freq) missing.push('Frekuensi Makan per Hari');
+      if (!skipMakan || skipMakan.length === 0) missing.push('Waktu Makan yang Sering Dilewati (pilih minimal 1)');
+      if (!prefMakan || prefMakan.length === 0) missing.push('Preferensi Makanan (pilih minimal 1)');
+    }
+
+    if (step === 3) {
+      const alergi = document.querySelectorAll('#panel-3 .chip-group')[0]?.querySelectorAll('.chip.selected');
+      const jadwal = document.querySelector('.radio-cards .radio-card[onclick*="jadwal"].selected');
+
+      if (!alergi || alergi.length === 0) missing.push('Alergi atau Pantangan Makanan (pilih minimal 1, atau "Tidak ada")');
+      if (!jadwal) missing.push('Jadwal Makan Teratur');
+    }
+
+    if (step === 4) {
+      const prioritas = document.querySelector('.radio-cards .radio-card[onclick*="prioritas"].selected');
+      const fokus = document.querySelector('[onclick*="selectChip"][onclick*="fokus"].selected');
+      const belajar = document.querySelectorAll('#panel-4 .chip-group')[1]?.querySelectorAll('.chip.selected');
+
+      if (!prioritas) missing.push('Prioritas Utama');
+      if (!fokus) missing.push('Frekuensi Sulit Konsentrasi');
+      if (!belajar || belajar.length === 0) missing.push('Hal yang Ingin Dipelajari (pilih minimal 1)');
+    }
+
+    return missing;
+  }
+
+  function goToStep(n) {
+    if (n > currentStep) return; // can only go back
+    showStep(n);
+  }
+
+  function nextStep(n) {
+    // Jika maju (bukan kembali), validasi step saat ini
+    if (n > currentStep) {
+      const missing = validateStep(currentStep);
+      if (missing.length > 0) {
+        const listItems = missing.map(m => `<li>${m}</li>`).join('');
+        showModal(
+          '📋',
+          'Data Belum Lengkap',
+          `Tolong lengkapi data berikut sebelum melanjutkan:<ul>${listItems}</ul>`
+        );
+        return;
+      }
+    }
+    showStep(n);
+  }
+
+  function showStep(n) {
+    document.querySelectorAll('.form-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('panel-' + n).classList.add('active');
+
+    for (let i = 1; i <= 4; i++) {
+      const dot = document.getElementById('dot-' + i);
+      dot.classList.remove('active', 'done');
+      if (i < n) dot.classList.add('done');
+      else if (i === n) dot.classList.add('active');
+    }
+    for (let i = 1; i <= 3; i++) {
+      const line = document.getElementById('line-' + i);
+      line.classList.toggle('done', i < n);
+    }
+
+    currentStep = n;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function submitProfile() {
+    // Validasi step 4 sebelum submit
+    const missing4 = validateStep(4);
+    if (missing4.length > 0) {
+      const listItems = missing4.map(m => `<li>${m}</li>`).join('');
+      showModal('📋', 'Data Belum Lengkap', `Tolong lengkapi data berikut:<ul>${listItems}</ul>`);
+      return;
+    }
+
+    const nama = document.getElementById('nama').value || 'Pengguna';
+    sessionStorage.setItem('nv_nama', nama);
+    sessionStorage.setItem('nv_budget', document.getElementById('budget').value);
+    sessionStorage.setItem('nv_profil_done', 'true');
+
+    // Save all other fields
+    sessionStorage.setItem('nv_status', document.getElementById('status').value);
+    sessionStorage.setItem('nv_usia', document.getElementById('usia').value);
+
+    // Save selected single-chips (by group)
+    ['gender','freq','fokus'].forEach(group => {
+      const sel = document.querySelector(`[onclick*="selectChip"][onclick*="${group}"].selected`);
+      if (sel) sessionStorage.setItem('nv_chip_' + group, sel.textContent.trim());
+    });
+
+    // Save toggle-chips (multi-select) — save text of all selected
+    ['alergi','kondisi','skip_makan','pref_makan','belajar'].forEach(group => {});
+    // We'll save by parent form-group label as key
+    const toggleGroups = document.querySelectorAll('.chip-group');
+    toggleGroups.forEach(grp => {
+      const label = grp.closest('.form-group')?.querySelector('.form-label')?.textContent.trim();
+      if (!label) return;
+      const selected = [...grp.querySelectorAll('.chip.selected')].map(c => c.textContent.trim());
+      sessionStorage.setItem('nv_toggle_' + label, JSON.stringify(selected));
+    });
+
+    // Save radio-cards (by group attribute in onclick)
+    ['aktivitas','jadwal','prioritas'].forEach(group => {
+      const sel = document.querySelector(`.radio-cards .radio-card.selected[onclick*="${group}"]`);
+      if (sel) {
+        const label = sel.querySelector('.rc-label')?.textContent.trim();
+        sessionStorage.setItem('nv_radio_' + group, label || '');
+      }
+    });
+
+    document.querySelectorAll('.form-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('panel-success').classList.add('active');
+    renderProfilSummary();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function loadProfile() {
+    if (!sessionStorage.getItem('nv_profil_done')) return;
+
+    // Text & select fields
+    const nama = sessionStorage.getItem('nv_nama');
+    if (nama) document.getElementById('nama').value = nama;
+    const status = sessionStorage.getItem('nv_status');
+    if (status) document.getElementById('status').value = status;
+    const usia = sessionStorage.getItem('nv_usia');
+    if (usia) {
+      document.getElementById('usia').value = usia;
+      document.getElementById('usia-val').textContent = usia + ' tahun';
+    }
+    const budget = sessionStorage.getItem('nv_budget');
+    if (budget) {
+      document.getElementById('budget').value = budget;
+      updateBudget(budget);
+    }
+
+    // Single-select chips
+    ['gender','freq','fokus'].forEach(group => {
+      const saved = sessionStorage.getItem('nv_chip_' + group);
+      if (!saved) return;
+      document.querySelectorAll(`[onclick*="selectChip"][onclick*="${group}"]`).forEach(c => {
+        c.classList.toggle('selected', c.textContent.trim() === saved);
+      });
+    });
+
+    // Toggle chips (multi-select) by group label
+    const toggleGroups = document.querySelectorAll('.chip-group');
+    toggleGroups.forEach(grp => {
+      const label = grp.closest('.form-group')?.querySelector('.form-label')?.textContent.trim();
+      if (!label) return;
+      const saved = sessionStorage.getItem('nv_toggle_' + label);
+      if (!saved) return;
+      const selectedArr = JSON.parse(saved);
+      grp.querySelectorAll('.chip').forEach(c => {
+        c.classList.toggle('selected', selectedArr.includes(c.textContent.trim()));
+      });
+    });
+
+    // Radio cards
+    ['aktivitas','jadwal','prioritas'].forEach(group => {
+      const saved = sessionStorage.getItem('nv_radio_' + group);
+      if (!saved) return;
+      document.querySelectorAll(`.radio-cards .radio-card[onclick*="${group}"]`).forEach(c => {
+        const label = c.querySelector('.rc-label')?.textContent.trim();
+        c.classList.toggle('selected', label === saved);
+      });
+    });
+
+    // Jump directly to success panel
+    document.querySelectorAll('.form-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('panel-success').classList.add('active');
+    renderProfilSummary();
+
+    // Update stepper dots to all done
+    for (let i = 1; i <= 4; i++) {
+      const dot = document.getElementById('dot-' + i);
+      if (dot) { dot.classList.remove('active'); dot.classList.add('done'); }
+    }
+    for (let i = 1; i <= 3; i++) {
+      const line = document.getElementById('line-' + i);
+      if (line) line.classList.add('done');
+    }
+  }
+
+  // Run on load
+  loadProfile();
+
+  function editProfile() {
+    showStep(1);
+  }
+
+  function renderProfilSummary() {
+    const el = document.getElementById('profil-summary');
+    if (!el) return;
+    const nama = sessionStorage.getItem('nv_nama') || '-';
+    const status = sessionStorage.getItem('nv_status') || '-';
+    const usia = sessionStorage.getItem('nv_usia') || '-';
+    const budget = parseInt(sessionStorage.getItem('nv_budget')) || 25000;
+    const gender = sessionStorage.getItem('nv_chip_gender') || '-';
+    const aktivitas = sessionStorage.getItem('nv_radio_aktivitas') || '-';
+    const prioritas = sessionStorage.getItem('nv_radio_prioritas') || '-';
+
+    el.innerHTML = `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem 1.5rem;">
+        <div>👤 <strong>Nama:</strong> ${nama}</div>
+        <div>🎓 <strong>Status:</strong> ${status || '-'}</div>
+        <div>🚻 <strong>Jenis Kelamin:</strong> ${gender}</div>
+        <div>🎂 <strong>Usia:</strong> ${usia} tahun</div>
+        <div>💰 <strong>Budget:</strong> Rp ${budget.toLocaleString('id-ID')}/hari</div>
+        <div>🏃 <strong>Aktivitas:</strong> ${aktivitas}</div>
+        <div>🎯 <strong>Prioritas:</strong> ${prioritas}</div>
+      </div>
+    `;
+  }
+</script>
+
+<script src="chatbot.js"></script>
+<script>
+document.querySelector(".page-wrapper") && document.querySelector(".page-wrapper").classList.add("page-enter");
+
+(function() {
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.07 });
+  document.querySelectorAll('.scroll-reveal, .scroll-reveal-left, .scroll-reveal-right').forEach(el => io.observe(el));
+})();
+
+
+(function() {
+  const nama = sessionStorage.getItem('nv_nama');
+  const container = document.getElementById('nav-avatar-slot');
+  if (!container) return;
+  if (nama) {
+    const initials = nama.trim().split(' ').map(w => w[0]).join('').toUpperCase().slice(0,2);
+    container.innerHTML = '<a href="profil.html" class="nav-avatar" title="Profil: ' + nama + '">' + initials + '</a>';
+  } else {
+    // no CTA button on non-home pages
+  }
+})();
+
+</script>
+</body>
+</html>
